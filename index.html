@@ -658,7 +658,7 @@ function toSlots(list){
 function save(){ref.set(S).catch(e=>console.error(e))}
 function nx(s){S.turn=(s+1)%4;S.stage='draw';S.deadline=Date.now()+TM;S.noSide=0}
 function endHand(){
-  if(S.hand>=10){S.phase='over'}else{S.phase='deal';S.dd=Date.now()+30000}
+  if(S.hand>=10){S.phase='over'}else{S.phase='deal';S.dd=Date.now()+20000}
 }
 function tie(){S.hist=(S.hist||[]).concat([{h:S.hand,d:[0,0],w:'Berabere',y:'-'}]);S.rvm={w:-1,y:'-',cg:[]};S.last='Deste bitti, el berabere.';endHand()}
 // bitiş türleri: n normal, o okey, c çift, co çift+okey, t tur. Dizi indisi = banko düzeyi (0 yok, 1 banko, 2 çift banko)
@@ -725,9 +725,9 @@ function dcTxt(){const r=Math.max(0,Math.ceil((S.dd-Date.now())/1000));return r>
 setInterval(()=>{
   if(!S||!S.players)return;
   const host=hostId()==me;
-  if(S.phase=='deal'&&!S.dd){if(host){S.dd=Date.now()+30000;save()}return}
+  if(S.phase=='deal'&&!S.dd){if(host){S.dd=Date.now()+20000;save()}return}
   if(S.phase=='deal'){
-    const rem=S.dd-Date.now(),tot=S.hand==0?5000:30000;
+    const rem=S.dd-Date.now(),tot=S.hand==0?5000:20000;
     document.querySelectorAll('.dcs').forEach(e=>e.textContent=dcTxt());
     document.querySelectorAll('.dcb i').forEach(e=>e.style.width=Math.max(0,rem/tot*100)+'%');
     if((host&&rem<=0)||(seat==S.dealer&&rem<=-3000)||(seat>=0&&rem<=-6000-seat*1500))dealNow();
@@ -797,7 +797,7 @@ function makeVoice(env){
       if(V.peers[o]!==p)return;
       const s=pc.connectionState;
       if(s=='connected')V.retry[o]=0;
-      if(s=='failed'||s=='closed'){closePeer(o);retry(o)}
+      if(s=='failed'||s=='closed'){if(s=='failed')say('Ses bağlantısı kurulamadı, yeniden deneniyor…');closePeer(o);retry(o)}
       try{env.render()}catch(e){}
     };
     return p;
@@ -956,7 +956,7 @@ const VC=makeVoice({
   fv:()=>(window.firebase&&firebase.firestore&&firebase.firestore.FieldValue)||null,
   gum:(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?(c=>navigator.mediaDevices.getUserMedia(c)):null,
   PC:()=>window.RTCPeerConnection||window.webkitRTCPeerConnection,
-  ice:()=>({iceServers:(window.VOICE_ICE&&window.VOICE_ICE.length)?window.VOICE_ICE:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}),
+  ice:()=>({iceServers:(window.VOICE_ICE&&window.VOICE_ICE.length)?window.VOICE_ICE:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}),
   audio:st=>{const a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');a.style.display='none';a.srcObject=st;a.muted=!!(VC.V.deaf);document.body.appendChild(a);const p=a.play();if(p&&p.catch)p.catch(()=>{});return a},
   ac:()=>{const C=window.AudioContext||window.webkitAudioContext;return C?new C():null},
   toast:vToast,render:()=>render(),
@@ -1197,7 +1197,7 @@ function render(){
   }else{
     const dn=S.players[S.dealer].name,over=S.phase=='over',pd=[0,1].filter(t=>(S.pend||[0,0])[t]);
     const notes=(pd.length?'<div class="nt">BANKO onaylandı: '+pd.map(t=>esc(S.tn[t])).join(', ')+'</div>':'')+(S.hand==8&&(!S.used[0]||!S.used[1])?'<div class="nt">Bu elde kullanılmayan banko hakları otomatik devreye girer.</div>':'')+(S.hand==9&&Math.abs(S.score[0]-S.score[1])>1000?'<div class="nt">Son el: 1000 puandan fazla geride olan takıma otomatik banko.</div>':'');
-    const dc=over?'':'<div class="dcs">'+dcTxt()+'</div><div class="dcb"><i style="width:'+Math.max(0,(S.dd-Date.now())/(S.hand==0?5000:30000)*100)+'%"></i></div>';
+    const dc=over?'':'<div class="dcs">'+dcTxt()+'</div><div class="dcb"><i style="width:'+Math.max(0,(S.dd-Date.now())/(S.hand==0?5000:20000)*100)+'%"></i></div>';
     const fin2='';
     const wn=S.score[0]==S.score[1]?-1:(S.score[0]<S.score[1]?0:1),fnl=over?'<div class="fnl"><small>'+(wn<0?'OYUN BİTTİ':'OYUN BİTTİ · KAZANAN')+'</small><span>'+(wn<0?'BERABERE':'★ '+esc(S.tn[wn]).toLocaleUpperCase('tr')+' ★')+'</span></div>':'';
     const dct=over?'':`<div class="dct gr">${dc}</div>`;
