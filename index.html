@@ -941,7 +941,7 @@ function act(a,v){
     if(S&&seat>=0){const h=seat==hs();S.players.sort((x,y)=>(x.bot?1:0)-(y.bot?1:0));if(h&&S.players.length==4)startGame();else{S.phase='lobby';S.last='';save()}}
     render();
   }
-  else if(a=='leaveok'){menu=0;doLeave()}
+  else if(a=='leaveok'){menu=0;doLeave();setTimeout(()=>{try{localStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()},900)}
   else if(a=='bot'){if(S&&seat==0&&S.players.length<4){let n=1;while(S.players.some(p=>p.name=='Bot '+n))n++;S.players.push({id:'bot'+n+'_'+Date.now(),name:'Bot '+n,bot:1});save()}}
   else if(a=='swap'){if(seat==0&&S.phase=='lobby'){const i=+v,t=S.players[i];S.players[i]=S.players[2];S.players[2]=t;save()}}
   else if(a=='tn'){const e=$('tn'+v);if(e&&seat>=0&&seat%2==+v){S.tn[+v]=(e.value||S.tn[+v]).slice(0,16);save()}}
