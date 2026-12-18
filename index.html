@@ -353,7 +353,7 @@ box-shadow:0 0 0 1px #000a,0 10px 22px #000b,0 2px 5px #0009,inset 0 1px 0 #ffff
 </style>
 <h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>
-const COL=['#d4161c','#1a1a1a','#0f6db5','#f26b0a'],CN=['kırmızı','siyah','mavi','turuncu'],TM=15000;
+const COL=['#d4161c','#1a1a1a','#0f6db5','#f26b0a'],CN=['kırmızı','siyah','mavi','turuncu'],TM=30000;
 let ROOM='',S=null,me=null,ref=null,seat=-1,sel=null,sk=Array(24).fill(-1),gid=0,fs=1,gx=0,gy=0,por=0,drag=null,ghost=null,sup=0,bt=null,dl=null,menu=0,away=0,ex=0;const seen={},seenL={};
 const $=id=>document.getElementById(id);
 let snd=1,ac=null,nd=0,seenOk=0,mnuDone=0,appId=null,evId=null,appInit=0,skg=Array(24).fill(0);try{snd=localStorage.getItem('mc_snd')=='0'?0:1}catch(e){}
@@ -576,20 +576,66 @@ function left(h){
   }
   return lo(J);
 }
+const ARC=new Map();
 function arrange(h){
-  const out=[],used=new Set(),r=h.filter(t=>!isJ(t));
+  const ck=h.map(t=>t.i).sort((a,b)=>a-b).join(',')+'|'+(S&&S.ok?(S.ok.f?'f':S.ok.c+'-'+S.ok.n):'');
+  if(ARC.has(ck))return ARC.get(ck).slice();
+  const res=arrange0(h);if(ARC.size>300)ARC.clear();ARC.set(ck,res);return res.slice();
+}
+function arrange0(h){
+  const out=[],used=new Set();
   const g=()=>{if(out.length&&out[out.length-1]!=-1)out.push(-1)};
-  const use=a=>{g();a.forEach(t=>{out.push(t.i);used.add(t.i)})};
-  for(let c=0;c<4;c++){
-    const m={};r.filter(t=>t.c==c).forEach(t=>{m[t.n]=m[t.n]||t});
-    let sq=[];const fl=()=>{if(sq.length>=3)use(sq);sq=[]};
-    for(let p=1;p<=14;p++){const t=m[p>13?1:p];
-      if(t&&!used.has(t.i)&&!sq.includes(t))sq.push(t);else fl()}
-    fl();
+  const use=a=>{if(!a.length)return;g();a.forEach(t=>{out.push(t.i);used.add(t.i)})};
+  const jk=h.filter(isJ),r=h.filter(t=>!isJ(t));
+  const T=[0,1,2,3].map(()=>Array.from({length:14},()=>[]));
+  r.forEach(t=>T[t.c][t.n].push(t));
+  const cnt=T.map(a=>a.map(x=>x.length)),memo={};
+  const better=(a,b)=>!b||a.k<b.k||(a.k==b.k&&a.u<b.u);
+  // en az boşta taş + en az okey harcayarak en çok per kuran dizilim
+  function sv(j){
+    let c=-1,n=0;
+    o:for(let a=0;a<4;a++)for(let b=1;b<=13;b++)if(cnt[a][b]){c=a;n=b;break o}
+    if(c<0)return{k:0,u:0};
+    const key=cnt.join('|')+'/'+j;if(memo[key])return memo[key];
+    cnt[c][n]--;const r0=sv(j);cnt[c][n]++;
+    let best={k:r0.k+1,u:r0.u,d:{t:'l',c,n}};
+    const oth=[0,1,2,3].filter(x=>x!=c&&cnt[x][n]);
+    for(let m=0;m<(1<<oth.length);m++){
+      const sl=oth.filter((x,i)=>m>>i&1),need=Math.max(0,2-sl.length);
+      if(need>j)continue;
+      sl.forEach(x=>cnt[x][n]--);cnt[c][n]--;
+      const rr=sv(j-need);
+      sl.forEach(x=>cnt[x][n]++);cnt[c][n]++;
+      const cd={k:rr.k,u:rr.u+need,d:{t:'s',s:sl,c,n}};
+      if(better(cd,best))best=cd;
+    }
+    for(let L=3;L<=13;L++)for(const st of(n==1?[1,15-L]:[n])){
+      if(st<1||st+L-1>14)continue;
+      const us=[];let jn=0;
+      for(let p=st;p<st+L;p++){const q=p>13?1:p;if(cnt[c][q]>0){cnt[c][q]--;us.push(q)}else jn++}
+      if(jn<=j){const rr=sv(j-jn);const cd={k:rr.k,u:rr.u+jn,d:{t:'r',c,st,L}};if(better(cd,best))best=cd}
+      us.forEach(q=>cnt[c][q]++);
+    }
+    return memo[key]=best;
   }
-  for(let n=1;n<=13;n++){const a=[];[0,1,2,3].forEach(c=>{const t=r.find(x=>x.n==n&&x.c==c&&!used.has(x.i));t&&a.push(t)});if(a.length>=3)use(a)}
-  use(h.filter(isJ));
-  const rest=r.filter(t=>!used.has(t.i)).sort((a,b)=>a.c-b.c||a.n-b.n),cl=[];
+  let J=jk.length;const runs=[],sets=[],loose=[],jp=jk.slice();
+  for(;;){
+    const b=sv(J);if(!b.d)break;const d=b.d;
+    if(d.t=='l'){cnt[d.c][d.n]--;loose.push(T[d.c][d.n].pop())}
+    else if(d.t=='s'){
+      const a=[];[d.c].concat(d.s).sort((x,y)=>x-y).forEach(x=>{cnt[x][d.n]--;a.push(T[x][d.n].pop())});
+      while(a.length<3){a.push(jp.pop());J--}
+      sets.push({n:d.n,a});
+    }else{
+      const a=[];
+      for(let p=d.st;p<d.st+d.L;p++){const q=p>13?1:p;if(cnt[d.c][q]>0){cnt[d.c][q]--;a.push(T[d.c][q].pop())}else{a.push(jp.pop());J--}}
+      runs.push({c:d.c,st:d.st,a});
+    }
+  }
+  runs.sort((x,y)=>x.c-y.c||x.st-y.st).forEach(x=>use(x.a));
+  sets.sort((x,y)=>x.n-y.n).forEach(x=>use(x.a));
+  use(jp);
+  const rest=loose.sort((a,b)=>a.c-b.c||a.n-b.n),cl=[];
   rest.forEach(t=>{const L=cl[cl.length-1],p=L&&L[L.length-1];if(p&&p.c==t.c&&t.n-p.n>=1&&t.n-p.n<=2)L.push(t);else cl.push([t])});
   cl.filter(x=>x.length>1).forEach(a=>{g();a.forEach((t,i)=>{if(i&&t.n-a[i-1].n==2)out.push(-2);out.push(t.i);used.add(t.i)})});
   const sg=cl.filter(x=>x.length==1).map(x=>x[0]);
@@ -664,7 +710,7 @@ function aiMove(s,w){
     if(st&&sideOk(h,st)){pv.pop();h.push(st);took=st;S.dr={i:st.i,v:'s'};S.stage='discard'}
     else{const t=S.deck.shift();if(!t){tie();save();return}h.push(t);S.dr={i:t.i,v:'d'};S.stage='discard'}
   }
-  if(w)for(let k=0;k<h.length;k++){const r=h.filter((_,i)=>i!=k);if(win(r)||winPairs(r)){const t=h[k];S.hands[s]=r;finish(s,t);save();return}}
+  if(w)for(let k=0;k<h.length;k++){const r=h.filter((_,i)=>i!=k);if(win(r)||winPairs(r)){const t=h[k];S.hands[s]=r;finish(s,t);if(S.rvm&&S.players[s].id==me)S.rvm.lay={l:sk.map(v=>r.some(x=>x.i==v)?v:-1),g:skg.slice()};save();return}}
   const sc=t=>h.reduce((a,u)=>u===t?a:a+(isJ(u)?0:(u.c==t.c&&u.n!=t.n&&Math.abs(u.n-t.n)<=2?2:0)+(u.n==t.n&&u.c!=t.c?2:0)+(u.c==t.c&&u.n==t.n?1:0)),0)+(isJ(t)?99:0);
   let k=0;if(took)k=bestDisc(h,took).k;else h.forEach((t,i)=>{if(sc(t)<sc(h[k]))k=i});
   {const ox=h.splice(k,1)[0];S.disc[s].push(ox);if(isJ(ox))S.ev={k:'okey',s,t:Date.now()}}sel=null;nx(s);save();
@@ -1003,7 +1049,7 @@ function putAt(j){if(sk[j]==-1)return j;let r=-1,l=-1;for(let i=j+1;i<24;i++)if(
 function toSt(cx,cy){return por?{x:(cy-gy)/fs,y:(gx+720*fs-cx)/fs}:{x:(cx-gx)/fs,y:(cy-gy)/fs}}
 const SP={t:'left:450px;top:92px',b:'left:440px;top:382px',l:'left:30px;top:124px',r:'left:1194px;top:70px'};
 const AV={t:'left:448px;top:54px',b:'left:438px;top:376px',l:'left:20px;top:406px',r:'left:1180px;top:72px'};
-const DT={t:'left:870px;top:91px',b:'left:870px;top:350px',l:'left:144px;top:190px',r:'left:1066px;top:190px'};
+const DT={t:'left:338px;top:112px',b:'left:870px;top:350px',l:'left:144px;top:290px',r:'left:1066px;top:190px'};
 const TKP={t:'left:352px;top:58px',b:'left:344px;top:384px',l:'left:104px;top:412px',r:'left:1090px;top:80px'};
 function lobby(){
   const app=$('app'),pl=S?S.players:[];
@@ -1052,7 +1098,8 @@ function revOrd(hd,m){
       }else if(out.length&&out[out.length-1]>=0)out.push(-1);
     }
     while(out.length&&out[out.length-1]<0)out.pop();
-    if(sn.size==hd.length)return out;
+    hd.forEach(t=>{if(!sn.has(t.i)){if(out.length&&out[out.length-1]>=0)out.push(-1);out.push(t.i)}});
+    return out;
   }
   return m.y=='c'||m.y=='co'?arrPairs(hd):arrange(hd);
 }
@@ -1130,7 +1177,6 @@ function render(){
     if(nd&&seenOk)clack();nd=0;seenOk=1;
     h+=`<div id="cz" style="opacity:0"></div>`;
     const nbk=(S.bank[0]?1:0)+(S.bank[1]?1:0);
-    if(nbk)h+=`<div class="bkl">${nbk==2?'ÇİFT BANKO':'BANKO'}</div>`;
     h+=`<div class="lb" style="left:588px;top:316px;width:100px">Gösterge</div>${tile(S.ind,'ind','','left:602px;top:215px')}`;
     h+=`<div class="lb" style="left:706px;top:316px">Deste</div><div class="tl bk ${canD?'dr':''}" ${canD?'data-side="d"':''} style="left:716px;top:215px">${S.deck.length}</div>`;
     const myJ=seat>=0?S.hands[seat].filter(t=>isJ(t)).length:0,tg=mine&&S.stage=='discard'&&myJ>=1&&!S.tur;
