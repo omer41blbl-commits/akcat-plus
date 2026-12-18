@@ -886,6 +886,22 @@ function makeVoice(env){
     V.spk=s;
     try{env.spk(s)}catch(e){}
   }
+  async function diag(){
+    if(!V.on)return;
+    V.dn=(V.dn||0)+1;
+    const live=[0,1,2,3].filter(x=>x!==V.my&&V.pres[x]);
+    if(!live.length){if(V.dn==2)say('Sesli sohbette şu an yalnızca sen varsın. Diğer oyuncular da mikrofon simgesine dokunmalı.');return}
+    for(const o of live){
+      const p=V.peers[o];
+      if(!p){if(V.dn>=3)say('Oyuncu '+(o+1)+' ile ses bağlantısı kuruluyor…');continue}
+      const st=p.pc.connectionState;
+      if(st!='connected'){if(V.dn>=3)say('Oyuncu '+(o+1)+' ile ses bağlantısı kurulamadı ('+st+'). Ağ engelliyor olabilir.');continue}
+      try{
+        let rx=0;(await p.pc.getStats()).forEach(r=>{if(r.type=='inbound-rtp'&&r.kind=='audio')rx+=r.bytesReceived||0});
+        if(!p.ok&&V.dn>=2){p.ok=1;say('Oyuncu '+(o+1)+' ile ses bağlandı'+(rx?'':', ama karşıdan ses gelmiyor')+(V.mute?' (mikrofonun kapalı)':''))}
+      }catch(e){}
+    }
+  }
   async function join(muted){
     if(V.on||V.busy)return;
     const my=env.seat();
@@ -910,11 +926,12 @@ function makeVoice(env){
       V.un.push(db().doc(P('s'+o+my)).onSnapshot(s=>onSig(o,s.exists?s.data():null),fail));
     });
     V.timer=setInterval(tick,150);
+    V.dn=0;clearInterval(V.dt);V.dt=setInterval(()=>{if(!V.on||V.dn>=6){clearInterval(V.dt);return}diag()},4000);
     V.busy=0;try{env.render()}catch(e){}
   }
   async function leave(){
     if(!V.on)return;V.on=0;
-    clearInterval(V.timer);
+    clearInterval(V.timer);clearInterval(V.dt);
     V.un.forEach(u=>{try{u()}catch(e){}});V.un=[];
     Object.keys(V.peers).forEach(o=>closePeer(+o));
     try{V.stream.getTracks().forEach(t=>t.stop())}catch(e){}
