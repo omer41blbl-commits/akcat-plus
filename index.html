@@ -267,6 +267,9 @@ body.g #bgx{display:block}
 #stg .rkpl.on>i{transition:width .3s linear;background:linear-gradient(90deg,#2bff5a00 0%,#3dff6ea0 50%,#c8ffd4 100%);border-right:4px solid #f4fff6;box-shadow:inset -14px 0 16px -6px #fff,4px 0 12px 2px #5dff7f}
 #stg .rkpl.on.low>i{background:linear-gradient(90deg,#ff2a2a00 0%,#ff3a3ab0 50%,#ffd0d0 100%);border-right-color:#fff0f0;box-shadow:inset -14px 0 16px -6px #fff,4px 0 12px 2px #ff4444;animation:rkblink .5s steps(2) infinite}
 @keyframes rkblink{50%{opacity:.55}}
+.rack.myt::after{content:"";position:absolute;inset:-4px;border-radius:16px;border:4px solid #b8ffc9;pointer-events:none;z-index:4;box-shadow:0 0 14px 4px #3dff6e,0 0 34px 10px #3dff6eaa,inset 0 0 18px 4px #3dff6e99;animation:rkglow 1.2s ease-in-out infinite alternate}
+.rack.myt.low::after{border-color:#ffc4c4;box-shadow:0 0 14px 4px #ff3a3a,0 0 34px 10px #ff3a3aaa,inset 0 0 18px 4px #ff3a3a99;animation-duration:.5s}
+@keyframes rkglow{from{opacity:.65}to{opacity:1}}
 #stg .sb .pl,#stg .sb.l .pl,#stg .sb.r .pl{left:10px;right:10px;top:calc(100% + 3px);transform:none;max-width:none;height:20px;padding:0 22px;display:flex;align-items:center;justify-content:center;gap:0;font-size:14px;line-height:1;border-radius:6px;border-width:1.5px}
 #stg .sb .pl::before,#stg .sb .pl::after{width:6px;height:6px;margin-top:-3px}
 #stg .sb .pl em{font-size:.9em;margin-left:12px}
@@ -334,6 +337,7 @@ box-shadow:0 0 0 1px #000a,0 10px 22px #000b,0 2px 5px #0009,inset 0 1px 0 #ffff
 #stg .rack .vbt,#stg .rack .vbt .vic,#stg .vi,#stg .vi .vic,#stg .sb .pl .pn{position:static}
 #stg .sb .pl .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #stg .sb .pl em{flex:none;white-space:nowrap}
+#stg .sb .pl em{margin-left:26px!important}
 #stg .vi{display:inline-flex;align-items:center;gap:.4em;margin-left:auto;padding-left:.6em;flex:none}
 #stg .vi .vic{width:1.9em;height:1.9em;flex:none;color:#2b1a05;display:block}
 #stg .vic.vx{opacity:.8}
@@ -457,7 +461,11 @@ function clack(){
 }
 function ping(){
   if(!aok())return;
-  try{const t=ac.currentTime;[880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),u=t+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(.3,u+.01);g.gain.exponentialRampToValueAtTime(.0001,u+.35);o.connect(g);g.connect(ac.destination);o.start(u);o.stop(u+.4)})}catch(e){}
+  try{const t=ac.currentTime,N=[784,1047,1319,1568];
+  [0,.6].forEach(off=>N.forEach((f,k)=>{const u=t+off+k*.11;
+    ['triangle','sine'].forEach((w,m)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=m?f*2:f;
+      g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(m?.12:.5,u+.012);g.gain.exponentialRampToValueAtTime(.0001,u+(k==3?.5:.22));
+      o.connect(g);g.connect(ac.destination);o.start(u);o.stop(u+.55)})}))}catch(e){}
 }
 function swish(){
   if(!aok())return;
@@ -738,7 +746,7 @@ setInterval(()=>{
   const rm=Math.max(0,(S.deadline-Date.now())/TM*100);document.querySelectorAll('.rkpl.on>i').forEach(e=>{if(e.dataset.k!=String(S.deadline)){e.dataset.k=S.deadline;const ms=Math.max(0,S.deadline-Date.now());e.style.transition='none';e.style.width=rm+'%';void e.offsetWidth;e.style.transition='width '+ms+'ms linear';e.style.width='0%'}});document.querySelectorAll('.nb.on .pb i').forEach(e=>{if(e.closest('.sb.b')){e.style.width=rm+'%';return}if(e.dataset.k!=String(S.deadline)){e.dataset.k=S.deadline;const ms=Math.max(0,S.deadline-Date.now());e.style.transition='none';e.style.width=Math.min(100,100-rm)+'%';void e.offsetWidth;e.style.transition='width '+ms+'ms linear';e.style.width='100%'}});
   const sc=secs(),lo=sc<=5;
   if(sc>=1&&sc<=5){const k=S.deadline+':'+sc;if(k!=tkKey){tkKey=k;tick()}}
-  document.querySelectorAll('.nb.on,.av.on').forEach(e=>e.classList.toggle('low',lo));document.querySelectorAll('.rkpl.on').forEach(e=>e.classList.toggle('low',secs()<=8));
+  document.querySelectorAll('.nb.on,.av.on').forEach(e=>e.classList.toggle('low',lo));document.querySelectorAll('.rkpl.on,.rack.myt').forEach(e=>e.classList.toggle('low',secs()<=8));
   document.querySelectorAll('.av.on u').forEach(e=>e.textContent=sc);
   const p=S.players[S.turn],late=Date.now()-S.deadline;
   if(drag&&drag.on)return;
@@ -1009,7 +1017,7 @@ function act(a,v){
   else if(a=='leaveok'){menu=0;doLeave();setTimeout(()=>{try{localStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()},900)}
   else if(a=='bot'){if(S&&seat==0&&S.players.length<4){let n=1;while(S.players.some(p=>p.name=='Bot '+n))n++;S.players.push({id:'bot'+n+'_'+Date.now(),name:'Bot '+n,bot:1});save()}}
   else if(a=='swap'){if(seat==0&&S.phase=='lobby'){const i=+v,t=S.players[i];S.players[i]=S.players[2];S.players[2]=t;save()}}
-  else if(a=='tn'){const e=$('tn'+v);if(e&&seat>=0&&seat%2==+v){S.tn[+v]=(e.value||S.tn[+v]).slice(0,16);save()}}
+  else if(a=='tn'){const e=$('tn'+v);if(e&&seat==0){S.tn[+v]=(e.value||S.tn[+v]).slice(0,16);save()}}
   else if(a=='start'){if(seat==0&&S.players.length==4)startGame()}
   else if(a=='deal'){if(S.phase=='deal'&&seat==S.dealer)dealNow()}
   else if(S.phase=='deal'&&seat>=0&&(a=='bk'||a=='bkok'||a=='bkno')){
@@ -1079,7 +1087,7 @@ function lobby(){
     if(pl.length<4&&seat==0)h+=`<button data-a="bot">Bot ekle</button>`;
     if(pl.length==4){
       if(seat==0)h+=`<div class="card"><b>Eşin kim olsun?</b><div class="row">${[1,2,3].map(i=>`<button data-a="swap" data-v="${i}" class="${i==2?'p':''}">${esc(pl[i].name)}</button>`).join('')}</div></div>`;
-      h+=`<div class="card"><b>Takım adları</b>${[0,1].map(t=>`<div style="margin-top:8px" class="mut">${esc(pl[t].name)} + ${esc(pl[t+2].name)}</div>${seat%2==t?`<div class="row"><input id="tn${t}" value="${esc(S.tn[t])}" maxlength="16"><button data-a="tn" data-v="${t}">Kaydet</button></div>`:`<div>${esc(S.tn[t])}</div>`}`).join('')}</div>`;
+      h+=`<div class="card"><b>Takım adları</b>${[0,1].map(t=>`<div style="margin-top:8px" class="mut">${esc(pl[t].name)} + ${esc(pl[t+2].name)}</div>${seat==0?`<div class="row"><input id="tn${t}" value="${esc(S.tn[t])}" maxlength="16"><button data-a="tn" data-v="${t}">Kaydet</button></div>`:`<div>${esc(S.tn[t])}</div>`}`).join('')}</div>`;
       h+=seat==0?`<button class="p" data-a="start">Oyunu başlat</button>`:`<div class="mut">Oyunu kuran kişinin başlatması bekleniyor…</div>`;
     }
   }
@@ -1209,7 +1217,7 @@ function render(){
       hand.filter(t=>!have.has(t.i)).sort((a,b)=>a.c-b.c||a.n-b.n).forEach(t=>{let e=(S.dr&&S.dr.v=='d'&&S.dr.i==t.i&&have.size>1)?sk.lastIndexOf(-1):sk.indexOf(-1);if(pslot>=0&&S.dr&&S.dr.i==t.i){e=putAt(pslot);pslot=-1}sk[e]=t.i});
       const by={};hand.forEach(t=>by[t.i]=t);
       const wd=x=>72,HG=26,rw=[0,1].map(r=>{let x=0;const ps=[],gs=[],ws=[];for(let c=0;c<12;c++){gs.push(skg[r*12+c]&&c>0?1:0);ws.push(wd(sk[r*12+c]))}let W=ws.reduce((a,b)=>a+b,0)+gs.reduce((a,b)=>a+b,0)*HG;for(let c=11;c>0&&W>923;c--)if(gs[c]){gs[c]=0;W-=HG}for(let c=0;c<12;c++){if(gs[c])x+=HG;ps.push([x,ws[c]]);x+=ws[c]}return{ps,W:x}});
-      h+=`<div class="rack gl" id="rk"><div class="vbw"><button class="vbt ${VC.V.on&&!VC.V.mute?'on':''}" data-a="vmic" aria-label="Mikrofon">${vIco('m',VC.V.on&&!VC.V.mute)}</button><button class="vbt ${VC.V.on&&!VC.V.deaf?'on':''}" data-a="vspk" aria-label="Hoparlör">${vIco('h',VC.V.on&&!VC.V.deaf)}</button></div>${(()=>{const tv=(S.tk||[0,0,0,0])[seat]||0,on=play&&S.turn==seat,pc=on?Math.max(0,(S.deadline-Date.now())/TM*100):0;return `<div class="rkpl ${on?'on':''} ${on&&secs()<=8?'low':''}"><i style="width:${pc}%"></i><span>${esc(S.players[seat].name)}${S.fixedD==seat?' · MUHTAR':''}</span><span>|</span><span>KATKI&nbsp;&nbsp;${tv.toLocaleString('tr-TR')}</span></div>`})()}`+sk.map((x,i)=>{const r=Math.floor(i/12),R=rw[r],q=R.ps[i%12],sd=false;return `<div class="sk" data-s="${i}" style="left:${57+(923-R.W)/2+q[0]}px;top:${[20,113][r]}px;width:${q[1]}px">${x>=0?tile(by[x],'rk '+(x==sel?'sel':''),'','left:0;top:0'):''}</div>`}).join('')+`</div>`;
+      h+=`<div class="rack gl${mine?' myt':''}" id="rk"><div class="vbw"><button class="vbt ${VC.V.on&&!VC.V.mute?'on':''}" data-a="vmic" aria-label="Mikrofon">${vIco('m',VC.V.on&&!VC.V.mute)}</button><button class="vbt ${VC.V.on&&!VC.V.deaf?'on':''}" data-a="vspk" aria-label="Hoparlör">${vIco('h',VC.V.on&&!VC.V.deaf)}</button></div>${(()=>{const tv=(S.tk||[0,0,0,0])[seat]||0,on=play&&S.turn==seat,pc=on?Math.max(0,(S.deadline-Date.now())/TM*100):0;return `<div class="rkpl ${on?'on':''} ${on&&secs()<=8?'low':''}"><i style="width:${pc}%"></i><span>${esc(S.players[seat].name)}${S.fixedD==seat?' · MUHTAR':''}</span><span>|</span><span>KATKI&nbsp;&nbsp;${tv.toLocaleString('tr-TR')}</span></div>`})()}`+sk.map((x,i)=>{const r=Math.floor(i/12),R=rw[r],q=R.ps[i%12],sd=false;return `<div class="sk" data-s="${i}" style="left:${57+(923-R.W)/2+q[0]}px;top:${[20,113][r]}px;width:${q[1]}px">${x>=0?tile(by[x],'rk '+(x==sel?'sel':''),'','left:0;top:0'):''}</div>`}).join('')+`</div>`;
       h+=`<button class="ob gl" data-a="arr" style="left:20px;top:580px">SERİ</button><button class="ob gr" data-a="arrp" style="left:1176px;top:570px">ÇİFT</button>`;
     }
   }else{
