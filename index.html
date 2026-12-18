@@ -936,6 +936,7 @@ function act(a,v){
   else if(a=='newg'){menu=2;render()}
   else if(a=='leave'){menu=3;render()}
   else if(a=='watch'){away=0;render()}
+  else if(a=='newroom'){try{localStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()}
   else if(a=='newgok'){
     menu=0;
     if(S&&seat>=0){const h=seat==hs();S.players.sort((x,y)=>(x.bot?1:0)-(y.bot?1:0));if(h&&S.players.length==4)startGame();else{S.phase='lobby';S.last='';save()}}
@@ -1007,7 +1008,7 @@ const TKP={t:'left:352px;top:58px',b:'left:344px;top:384px',l:'left:104px;top:41
 function lobby(){
   const app=$('app'),pl=S?S.players:[];
   seat=pl.findIndex(p=>p.id==me);
-  if(S&&S.phase!='lobby'){app.innerHTML=`<div class="card"><b>AKÇAT PLUS</b><div class="mut">Oyundan çıktın. Oyun sürüyor; bitince masaya yeniden katılabilirsin.</div><div class="row" style="margin-top:8px"><button class="p" data-a="watch">Oyunu izle</button></div></div>`;return}
+  if(S&&S.phase!='lobby'){app.innerHTML=`<div class="card"><b>AKÇAT PLUS</b><div class="mut">Oyundan çıktın. Oyun sürüyor; bitince masaya yeniden katılabilirsin.</div><div class="row" style="margin-top:8px"><button class="p" data-a="watch">Oyunu izle</button><button data-a="newroom">Yeni oda / Odadan çık</button></div></div>`;return}
   let h=`<div class="card"><b>AKÇAT PLUS</b> – Lobi<div class="mut">4 oyuncu, eşli oyun. Eşler karşılıklı oturur.</div>${pl.map((p,i)=>`<div>• ${esc(p.name)}${p.id==me?' (sen)':''}${pl.length==4?' – '+esc(S.tn[i%2]):''}</div>`).join('')||'<div class="mut">Henüz kimse yok</div>'}</div>`;
   if(seat<0)h+=pl.length<4?`<div class="row"><input id="nm" placeholder="Adın" maxlength="12" oninput="this.value=this.value.split(' ')[0]"><button class="p" data-a="join">Katıl</button></div>`:'<div class="mut">Masa dolu.</div>';
   else{
