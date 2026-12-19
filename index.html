@@ -1017,13 +1017,13 @@ function act(a,v){
   else if(a=='newg'){menu=2;render()}
   else if(a=='leave'){menu=3;render()}
   else if(a=='watch'){away=0;render()}
-  else if(a=='newroom'){try{localStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()}
+  else if(a=='newroom'){try{localStorage.removeItem('mc_room');sessionStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()}
   else if(a=='newgok'){
     menu=0;
     if(S&&seat>=0){const h=seat==hs();S.players.sort((x,y)=>(x.bot?1:0)-(y.bot?1:0));if(h&&S.players.length==4)startGame();else{S.phase='lobby';S.last='';save()}}
     render();
   }
-  else if(a=='leaveok'){menu=0;doLeave();setTimeout(()=>{try{localStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()},900)}
+  else if(a=='leaveok'){menu=0;doLeave();setTimeout(()=>{try{localStorage.removeItem('mc_room');sessionStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()},900)}
   else if(a=='bot'){if(S&&seat==0&&S.players.length<4){let n=1;while(S.players.some(p=>p.name=='Bot '+n))n++;S.players.push({id:'bot'+n+'_'+Date.now(),name:'Bot '+n,bot:1});save()}}
   else if(a=='swap'){if(seat==0&&S.phase=='lobby'){const i=+v,t=S.players[i];S.players[i]=S.players[2];S.players[2]=t;save()}}
   else if(a=='tn'){const e=$('tn'+v);if(e&&seat==0){S.tn[+v]=(e.value||S.tn[+v]).slice(0,16);save()}}
@@ -1102,11 +1102,11 @@ function lobby(){
   }
   if(seat>=0)h+='<div style="margin-top:8px"><button data-a="leaveok">Masadan ayrıl</button></div>';
   {let c='';try{c=localStorage.getItem('mc_fb')||''}catch(e){}
-   const lk=location.origin+location.pathname+'#'+(c?'cfg='+encodeURIComponent(btoa(c))+'&':'')+'oda='+ROOM;
-   h+=`<div class="card"><b>Oda kodu: <span style="font-size:24px;letter-spacing:3px;user-select:all">${esc(ROOM)}</span></b><div class="mut">Arkadaşların bu kodu girsin veya aşağıdaki bağlantıyı kullansın:</div><div class="mut" style="word-break:break-all;user-select:all;margin:6px 0">${esc(lk)}</div><div class="row"><button id="cpy" class="p">Bağlantıyı kopyala</button><button id="lro">Odadan çık</button></div></div>`;
+   const lk=location.origin+location.pathname+(c?'#cfg='+encodeURIComponent(btoa(c)):'');
+   h+=`<div class="card"><b>Oda kodu: <span style="font-size:24px;letter-spacing:3px;user-select:all">${esc(ROOM)}</span></b><div class="mut">Arkadaşların aşağıdaki bağlantıya tıklayıp ODA KODU kısmına bu kodu yazsın:</div><div class="mut" style="word-break:break-all;user-select:all;margin:6px 0">${esc(lk)}</div><div class="row"><button id="cpy" class="p">Bağlantıyı kopyala</button><button id="lro">Odadan çık</button></div></div>`;
    app.innerHTML=h;
-   $('cpy').onclick=()=>{try{navigator.clipboard.writeText(lk);$('cpy').textContent='Kopyalandı ✓'}catch(e){}};
-   $('lro').onclick=()=>{try{localStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()};
+   $('cpy').onclick=()=>{try{navigator.clipboard.writeText('AKÇAT PLUS\n'+lk+'\nOda kodu: '+ROOM);$('cpy').textContent='Kopyalandı ✓'}catch(e){}};
+   $('lro').onclick=()=>{try{localStorage.removeItem('mc_room');sessionStorage.removeItem('mc_room')}catch(e){}location.hash='';location.reload()};
    return}
   app.innerHTML=h;
 }
@@ -1310,12 +1310,12 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
 (async()=>{
   try{
     let user,db;
-    try{const m=location.hash.match(/oda=([A-Za-z0-9]+)/);if(m)ROOM=m[1].toUpperCase()}catch(e){}
+    
     if(false){}
     else{
       let FB=window.FIREBASE_CONFIG;
       if(!FB||!FB.apiKey){
-        try{const m=location.hash.match(/cfg=([^&]+)/);if(m){localStorage.setItem('mc_fb',atob(decodeURIComponent(m[1])));history.replaceState(null,'',location.pathname+(ROOM?'#oda='+ROOM:''))}}catch(e){}
+        try{const m=location.hash.match(/cfg=([^&]+)/);if(m){localStorage.setItem('mc_fb',atob(decodeURIComponent(m[1])));history.replaceState(null,'',location.pathname)}}catch(e){}
         try{FB=JSON.parse(localStorage.getItem('mc_fb')||'null')}catch(e){FB=null}
       }
       if(!FB||!FB.apiKey){
@@ -1339,6 +1339,7 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
         const store={},ls={};
         fs0={doc:p=>({
           onSnapshot(cb){(ls[p]=ls[p]||[]).push(cb);setTimeout(()=>cb({exists:p in store,data:()=>store[p]}),0);return()=>{}},
+          get(){return Promise.resolve({exists:p in store,data:()=>store[p]})},
           set(o){store[p]=JSON.parse(JSON.stringify(o));setTimeout(()=>(ls[p]||[]).forEach(cb=>cb({exists:true,data:()=>store[p]})),0);return Promise.resolve()}
         })};
         window.addEventListener('DOMContentLoaded',()=>{});
@@ -1349,16 +1350,18 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
       user={id:async()=>uid};db=fs0;
     }
         if(!db){$('app').textContent='Çevrimiçi oynamak için claude.ai hesabınla giriş yapmalısın.';return}
-    if(!ROOM){try{ROOM=localStorage.getItem('mc_room')||''}catch(e){}}
+    if(!ROOM){try{ROOM=sessionStorage.getItem('mc_room')||''}catch(e){}}
     if(!ROOM){
       ROOM=await new Promise(res=>{
-        $('app').innerHTML=`<div class="card"><b>AKÇAT PLUS</b> – Oda<div class="mut">Yeni bir oda aç ya da arkadaşının verdiği kodla katıl.</div><div class="row" style="margin-top:8px"><button class="p" id="rn">Yeni oda aç</button></div></div><div class="card"><b>Kodla katıl</b><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="5" style="text-transform:uppercase;width:140px"><button id="rj">Katıl</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div>`;
-        $('rn').onclick=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];res(c)};
-        const go=()=>{const c=String($('rc').value).trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){$('rm').textContent='Geçerli bir oda kodu yaz.';return}res(c)};
+        $('app').innerHTML=`<div class="card"><div class="row"><button class="p" id="rn" style="width:100%;padding:16px;font-size:18px;font-weight:800">YENİ OYUN ODASI</button></div></div><div class="card"><b>ODA KODU</b><div class="mut" style="margin-top:4px">MEVCUT BİR ODAYA KATILMAK İÇİN 3 HANELİ KODU YAZ</div><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="3" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" autocomplete="off" style="width:150px;letter-spacing:3px"><button id="rj" style="font-weight:800">KATIL</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div>`;
+        $('rn').onclick=async()=>{$('rn').disabled=true;let c='';for(let t=0;t<12;t++){c=String(Math.floor(Math.random()*1000)).padStart(3,'0');try{const d=await db.doc('games/'+c).get();if(!(d&&d.exists))break}catch(e){break}}res(c)};
+        const go=()=>{const c=String($('rc').value).trim().toUpperCase().replace(/[^0-9]/g,'');if(c.length!=3){$('rm').textContent='3 HANELİ ODA KODUNU YAZ.';return}
+          $('rm').textContent='ODA ARANIYOR…';
+          db.doc('games/'+c).get().then(d=>{if(d&&d.exists)res(c);else $('rm').textContent='BÖYLE BİR ODA BULUNAMADI.'}).catch(()=>{$('rm').textContent='BAĞLANTI HATASI, TEKRAR DENE.'})};
         $('rj').onclick=go;$('rc').onkeydown=e=>{if(e.key=='Enter')go()};
       });
     }
-    try{localStorage.setItem('mc_room',ROOM);history.replaceState(null,'',location.pathname+'#oda='+ROOM)}catch(e){}
+    try{sessionStorage.setItem('mc_room',ROOM);history.replaceState(null,'',location.pathname)}catch(e){}
     me=(user&&await user.id())||('g'+Math.random().toString(36).slice(2));
     ref=db.doc('games/'+ROOM);
     ref.onSnapshot(s=>{S=s.exists?JSON.parse(JSON.stringify(s.data())):null;if(S)nrm();if(S&&(!S.tn||!S.score))Object.assign(S,{tn:['A Takımı','B Takımı'],score:[0,0],phase:'lobby',players:S.players||[]});render()},e=>{$('app').textContent='Bağlantı hatası.'});
