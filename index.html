@@ -462,10 +462,10 @@ function clack(){
 function ping(){
   if(!aok())return;
   try{const t=ac.currentTime,N=[784,1047,1319,1568];
-  [0,.6].forEach(off=>N.forEach((f,k)=>{const u=t+off+k*.11;
+  [0].forEach(off=>N.forEach((f,k)=>{const u=t+off+k*.09;
     ['triangle','sine'].forEach((w,m)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=m?f*2:f;
-      g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(m?.12:.5,u+.012);g.gain.exponentialRampToValueAtTime(.0001,u+(k==3?.5:.22));
-      o.connect(g);g.connect(ac.destination);o.start(u);o.stop(u+.55)})}))}catch(e){}
+      g.gain.setValueAtTime(.0001,u);g.gain.exponentialRampToValueAtTime(m?.12:.5,u+.012);g.gain.exponentialRampToValueAtTime(.0001,u+(k==3?.32:.16));
+      o.connect(g);g.connect(ac.destination);o.start(u);o.stop(u+.4)})}))}catch(e){}
 }
 function swish(){
   if(!aok())return;
