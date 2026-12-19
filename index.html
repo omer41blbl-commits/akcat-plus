@@ -116,16 +116,17 @@ body.g #stg{display:block}
 .dcb i{display:block;height:100%;border-radius:5px;background:#ffd54a}
 .nt{font-size:17px;opacity:.9;margin-top:4px}
 .rvr{width:848px;height:74px;border-radius:10px;background:#0004;border:2px solid #fff2}
-.rvr.win{border-color:#ffd54a;background:#ffd54a1f}
+.rvr.win{border-color:#ffe14d;background:#ffd54a2e;box-shadow:0 0 0 2px #ffd54acc,0 0 16px 4px #ffd54ae6,inset 0 0 14px #ffd54aaa;animation:ledp 1.3s ease-in-out infinite}
+@keyframes ledp{50%{box-shadow:0 0 0 2px #ffd54a99,0 0 8px 2px #ffd54a99,inset 0 0 8px #ffd54a66}}
 .rvr.cgt{border-color:#ff5252;background:#ff52521f}
-.rvl{width:132px;height:68px;line-height:1.15}
+.rvl{width:138px;height:68px;line-height:1.15}
 #stg .rvl *{position:static}
 .rn{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700}
 .rn span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rvl .dot{display:block;width:11px;height:11px;border-radius:50%;flex:none}
-.rs{font-size:14px;color:#cfd8dc}
+.rs{font-size:14px;color:#cfd8dc;display:flex;align-items:center;margin-top:7px;white-space:nowrap}
 .rs em{font-style:normal;font-weight:800;border-radius:4px;padding:1px 6px;color:#222}
-.rs em.g{background:#ffd54a;font-size:19px;padding:2px 9px;letter-spacing:.5px}
+.rs em.g{background:#ffd54a;font-size:25px;line-height:1.1;padding:2px 9px;letter-spacing:.3px;box-shadow:0 0 8px #ffd54a}
 .rs em.r{background:#ff5252;color:#fff}
 .rt{font-size:13px;color:#ffd54a;font-weight:700}
 .rt b{font-size:16px;color:#fff}
@@ -1294,14 +1295,14 @@ function revOrd(hd,m){
 function reveal(){
   const m=S.rvm||{w:-1,cg:[]},TC=['#7cd1ff','#ff9e80'],tk=S.tk||[0,0,0,0];
   let h='';
-  const tmr=seat>=0?seat%2:0,O=[tmr,tmr+2,1-tmr,3-tmr];
+  const tmr=seat>=0?seat%2:0,O0=[tmr,tmr+2,1-tmr,3-tmr],O=m.w>=0?[m.w].concat(O0.filter(x=>x!=m.w)):O0;
   for(let r=0;r<4;r++){
     const s=O[r],y=106+r*78,hd=S.hands[s]||[],by={},mine=s%2==tmr,tc=mine?'#ffd54a':'#ff6b5e';
     hd.forEach(t=>by[t.i]=t);
     const ord=s==m.w?revOrd(hd,m):(leftP(hd)!=null?arrPairs(hd):arrange(hd));
     const fin=s==m.w,cg=(m.cg||[]).includes(s),lf=lfv(hd),tv=tk[s]||0;
     h+=`<div class="rvr${fin?' win':cg?' cgt':''}" style="left:12px;top:${y}px${fin||cg?'':';background:'+(mine?'#ffd54a26':'#ff3d3d2e')+';border-color:'+(mine?'#ffd54a66':'#ff6b5e66')}"></div>`;
-    h+=`<div class="rvl" style="left:22px;top:${y+4}px"><div class="rn"><i class="dot" style="background:${tc}"></i><span>${esc(S.players[s].name)}</span></div><div class="rs">${s!=seat&&seat>=0&&s%2==seat%2?'EŞ'+(cg||!(m.w>=0&&s%2==m.w%2)?' · ':''):''}${fin?'<em class="g" style="'+(s!=seat&&seat>=0&&s%2==seat%2?'margin-left:10px;':'')+'">BİTTİ</em>':cg?'<em class="r">YAKALANDI</em>':(m.w>=0&&s%2==m.w%2?'':'kalan '+lf)}</div></div>`;
+    h+=`<div class="rvl" style="left:22px;top:${y+4}px"><div class="rn"><i class="dot" style="background:${tc}"></i><span>${esc(S.players[s].name)}</span></div><div class="rs">${s!=seat&&seat>=0&&s%2==seat%2?'EŞ'+(cg||!(m.w>=0&&s%2==m.w%2)?' · ':''):''}${fin?'<em class="g" style="'+(s!=seat&&seat>=0&&s%2==seat%2?'margin-left:6px;':'')+'">BİTTİ</em>':cg?'<em class="r">YAKALANDI</em>':(m.w>=0&&s%2==m.w%2?'':'kalan '+lf)}</div></div>`;
     let nt=0,G=0,gp=0;
     ord.forEach(id=>{if(id==-2){G+=22;return}if(id==-1){if(nt>0||G>0)gp=1;return}if(!by[id])return;if(gp){G+=14;gp=0}nt++});
     const room=659;let st=45,gs=1;
