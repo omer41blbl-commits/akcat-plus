@@ -1234,7 +1234,7 @@ function putAt(j){if(sk[j]==-1)return j;let r=-1,l=-1;for(let i=j+1;i<24;i++)if(
 function toSt(cx,cy){return por?{x:(cy-gy)/fs,y:(gx+720*fs-cx)/fs}:{x:(cx-gx)/fs,y:(cy-gy)/fs}}
 const SP={t:'left:450px;top:92px',b:'left:440px;top:382px',l:'left:30px;top:124px',r:'left:1194px;top:70px'};
 const AV={t:'left:448px;top:54px',b:'left:438px;top:376px',l:'left:20px;top:406px',r:'left:1180px;top:72px'};
-const DT={t:'left:338px;top:112px',b:'left:870px;top:350px',l:'left:144px;top:290px',r:'left:1066px;top:190px'};
+const DT={t:'left:338px;top:112px',b:'left:1064px;top:290px',l:'left:144px;top:290px',r:'left:874px;top:112px'};
 const TKP={t:'left:352px;top:58px',b:'left:344px;top:384px',l:'left:104px;top:412px',r:'left:1090px;top:80px'};
 function lobby(){
   const app=$('app'),pl=S?S.players:[];
@@ -1452,7 +1452,7 @@ document.addEventListener('pointerup',e=>{
   if(d.side){if(p.x>110&&p.x<1170&&p.y>450&&p.y<720){let best=-1,bd=1e12;document.querySelectorAll('#rk .sk').forEach(el=>{const r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=+el.dataset.s}});pslot=best;setTimeout(()=>{pslot=-1},3000);act('draw',d.side=='d'?'d':'p')}render();return}
   if(p.x>470&&p.x<582&&p.y>195&&p.y<320){sel=d.id;act('tur')}
   else if(p.x>=582&&p.x<780&&p.y>170&&p.y<335){sel=d.id;act('fin')}
-  else if(p.x>850&&p.x<960&&p.y>335&&p.y<456){sel=d.id;act('disc')}
+  else if(p.x>800&&p.x<1280&&p.y>200&&p.y<462){sel=d.id;act('disc')}
   else if(k){const j=+k.dataset.s,i=sk.indexOf(d.id);[sk[i],sk[j]]=[sk[j],sk[i]]}
   render();
 });
