@@ -527,6 +527,7 @@ let audioPrimed=0;
 function audioInit(){
   try{
     {const want=window.VOICE_ON?'play-and-record':'playback';if(navigator.audioSession&&navigator.audioSession.type!=want)navigator.audioSession.type=want}
+    if(ac&&(ac.state=='closed'||ac.state=='interrupted')){try{ac.close()}catch(e){}ac=null;okLoading=0}
     if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}okeyLoad();
     if(ac&&ac.state!='running'){
       try{const b=ac.createBuffer(1,1,22050),x=ac.createBufferSource();x.buffer=b;x.connect(ac.destination);x.start(0)}catch(e){}
@@ -535,7 +536,15 @@ function audioInit(){
   }catch(e){}
 }
 ['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,audioInit,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)audioInit()});
+let hidAt=0;
+function audioRevive(){
+  try{if(ac&&Date.now()-hidAt>400){try{ac.close()}catch(e){}ac=null;okLoading=0}}catch(e){}
+  audioInit();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else audioRevive()});
+addEventListener('pagehide',()=>{hidAt=Date.now()});
+addEventListener('pageshow',()=>{if(hidAt)audioRevive()});
+addEventListener('focus',()=>{if(hidAt&&ac&&ac.state!='running')audioRevive()});
 function aok(){if(!snd)return false;if(!ac||ac.state!='running')audioInit();return !!ac&&ac.state=='running'}
 let tkN=0,tkKey='',pingKey=null,drKey=null;let pnU=0,pnG=0,pnPrev=0,pnT=0;
 function tick(){
@@ -779,7 +788,7 @@ function arrange0(h){
       const cd={k:rr.k,u:rr.u+need,d:{t:'s',s:sl,c,n}};
       if(better(cd,best))best=cd;
     }
-    for(let L=3;L<=13;L++)for(const st of(n==1?[1,15-L]:[n])){
+    for(let L=13;L>=3;L--)for(const st of(n==1?[1,15-L]:[n])){
       if(st<1||st+L-1>14)continue;
       const us=[];let jn=0;
       for(let p=st;p<st+L;p++){const q=p>13?1:p;if(cnt[c][q]>0){cnt[c][q]--;us.push(q)}else jn++}
