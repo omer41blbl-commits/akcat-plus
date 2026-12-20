@@ -1319,7 +1319,7 @@ function act(a,v){
     else if(S.breq[t]!=null){S.breq[t]=null;save()}
   }
   else if(a=='again'){if(seat==hs()){S.players.sort((x,y)=>(x.bot?1:0)-(y.bot?1:0));S.phase='lobby';save()}}
-  else if(a=='arr'||a=='arrp'){if(seat>=0){sk=toSlots(a=='arr'?arrange(S.hands[seat]):arrPairs(S.hands[seat]));render()}}
+  else if(a=='arr'||a=='arrp'){if(seat>=0){arrMode=a=='arr'?0:1;sk=toSlots(a=='arr'?arrange(S.hands[seat]):arrPairs(S.hands[seat]));render()}}
   else if(S.phase=='play'&&seat>=0){
     if(S.turn==seat){
       const h=S.hands[seat];
@@ -1359,7 +1359,7 @@ function fit(){
 }
 addEventListener('resize',()=>{fit();setTimeout(fit,300)});
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
-let pslot=-1;
+let pslot=-1,arrMode=-1;
 function putAt(j){if(sk[j]==-1)return j;let r=-1,l=-1;for(let i=j+1;i<24;i++)if(sk[i]==-1){r=i;break}for(let i=j-1;i>=0;i--)if(sk[i]==-1){l=i;break}
   if(r<0&&l<0)return sk.indexOf(-1);
   if(l<0||(r>=0&&r-j<=j-l)){for(let i=r;i>j;i--)sk[i]=sk[i-1];return j}
@@ -1468,12 +1468,9 @@ function lossTbl(){
 function fitsPer(t){
   if(seat<0||!t||!S.hands||!S.hands[seat])return false;
   const by={};S.hands[seat].forEach(x=>by[x.i]=x);
-  let g=[],ok=false;
-  const fl=()=>{
-    if(g.length==2&&win(g.concat([t])))ok=true;
-    for(let a=0;!ok&&a<g.length;a++)for(let b=a+3;!ok&&b<=g.length;b++){const w=g.slice(a,b);if(win(w)&&win(w.concat([t])))ok=true}
-    g=[];
-  };
+  const same=(u,v)=>!isJ(u)&&!isJ(v)&&u.c==v.c&&u.n==v.n;
+  const G=[];let g=[];
+  const fl=()=>{if(g.length)G.push(g);g=[]};
   for(let i=0;i<24;i++){
     if(i%12==0)fl();
     const x=sk[i];
@@ -1482,7 +1479,27 @@ function fitsPer(t){
     g.push(by[x]);
   }
   fl();
-  return ok;
+  /* el nasıl dizilmiş? seri perler mi, çiftler mi */
+  let perT=0,pairT=0;
+  G.forEach(q=>{
+    let pp=0;for(let i=0;i+1<q.length;i++)if(same(q[i],q[i+1])){pp+=2;i++}
+    if(pp){pairT+=pp;return}
+    if(q.length>=3&&win(q))perT+=q.length;
+  });
+  const cift=arrMode>=0?arrMode==1:pairT>perT;
+  if(cift){
+    /* ÇİFT düzeni: eldeki tek kalmış aynı taşın eşi mi? */
+    if(isJ(t))return true;
+    let n=0;S.hands[seat].forEach(x=>{if(same(x,t))n++});
+    return n%2==1;
+  }
+  /* SERİ düzeni: tamamlanmış bir pere uzanıyor mu? (aynı taşın çifti olması sayılmaz) */
+  for(const q of G)for(let a=0;a<q.length;a++)for(let b=a+3;b<=q.length;b++){
+    const w=q.slice(a,b);
+    if(w.some(u=>same(u,t)))continue;
+    if(win(w)&&win(w.concat([t])))return true;
+  }
+  return false;
 }
 function render(){
   if(menu==1&&mnuDone)return;
@@ -1532,7 +1549,7 @@ function render(){
     const msg=mine?(S.stage=='draw'?(S.noSide?'Okey tur atıldı: yalnızca desteden çekebilirsin':'Sıra sende: desteden veya soldaki taşı sürükleyip rafına bırak'):(S.tur&&S.tur.s==seat?'Tur attırdın: yalnızca ikinci okeyi ortaya bırakarak bitirebilirsin':'Taşı sağ alta atmak için sürükle. Bitirmek için ortaya bırak')):esc(S.players[S.turn].name)+' oynuyor…';
     h+=`<div class="txt" id="msg"></div>`;
     if(seat>=0){
-      if(gid!=S.gid){gid=S.gid;sk=Array(24).fill(-1);skg=Array(24).fill(0);sel=null}
+      if(gid!=S.gid){gid=S.gid;arrMode=-1;sk=Array(24).fill(-1);skg=Array(24).fill(0);sel=null}
       const hand=S.hands[seat],ids=new Set(hand.map(t=>t.i));
       sk=sk.map(x=>ids.has(x)?x:-1);
       const have=new Set(sk);
