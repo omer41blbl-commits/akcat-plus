@@ -1017,12 +1017,12 @@ function left(h){
   return lo(J);
 }
 const ARC=new Map();
-function arrange(h){
-  const ck=h.map(t=>t.i).sort((a,b)=>a-b).join(',')+'|'+(S&&S.ok?(S.ok.f?'f':S.ok.c+'-'+S.ok.n):'');
+function arrange(h,sm){
+  const ck=(sm?'S':'')+h.map(t=>t.i).sort((a,b)=>a-b).join(',')+'|'+(S&&S.ok?(S.ok.f?'f':S.ok.c+'-'+S.ok.n):'');
   if(ARC.has(ck))return ARC.get(ck).slice();
-  const res=arrange0(h);if(ARC.size>300)ARC.clear();ARC.set(ck,res);return res.slice();
+  const res=arrange0(h,sm);if(ARC.size>300)ARC.clear();ARC.set(ck,res);return res.slice();
 }
-function arrange0(h){
+function arrange0(h,sm){
   const out=[],used=new Set();
   const g=()=>{if(out.length&&out[out.length-1]!=-1)out.push(-1)};
   const use=a=>{if(!a.length)return;g();a.forEach(t=>{out.push(t.i);used.add(t.i)})};
@@ -1038,7 +1038,7 @@ function arrange0(h){
     if(c<0)return{k:0,u:0};
     const key=cnt.join('|')+'/'+j;if(memo[key])return memo[key];
     cnt[c][n]--;const r0=sv(j);cnt[c][n]++;
-    let best={k:r0.k+1,u:r0.u,d:{t:'l',c,n}};
+    let best={k:r0.k+(sm?n:1),u:r0.u,d:{t:'l',c,n}};
     const oth=[0,1,2,3].filter(x=>x!=c&&cnt[x][n]);
     for(let m=0;m<(1<<oth.length);m++){
       const sl=oth.filter((x,i)=>m>>i&1),need=Math.max(0,2-sl.length);
@@ -1076,6 +1076,7 @@ function arrange0(h){
   sets.sort((x,y)=>x.n-y.n).forEach(x=>use(x.a));
   use(jp);
   const rest=loose.sort((a,b)=>a.c-b.c||a.n-b.n),cl=[];
+  if(sm){g();jp.forEach(t=>{out.push(t.i);used.add(t.i)});rest.forEach(t=>out.push(t.i));while(out[0]==-1)out.shift();return out}
   rest.forEach(t=>{const L=cl[cl.length-1],p=L&&L[L.length-1];if(p&&p.c==t.c&&t.n-p.n>=1&&t.n-p.n<=2)L.push(t);else cl.push([t])});
   cl.filter(x=>x.length>1).forEach(a=>{g();a.forEach((t,i)=>{if(i&&t.n-a[i-1].n==2)out.push(-2);out.push(t.i);used.add(t.i)})});
   const sg=cl.filter(x=>x.length==1).map(x=>x[0]);
@@ -1597,7 +1598,7 @@ function reveal(){
   for(let r=0;r<4;r++){
     const s=O[r],y=106+r*72,hd=S.hands[s]||[],by={},mine=s%2==tmr,tc=mine?'#ffd54a':'#ff6b5e';
     hd.forEach(t=>by[t.i]=t);
-    const ord=s==m.w?revOrd(hd,m):((()=>{const pl=leftP(hd);return pl!=null&&pl<left(hd)})()?arrPairs(hd):arrange(hd));
+    const ord=s==m.w?revOrd(hd,m):((()=>{const pl=leftP(hd);return pl!=null&&pl<left(hd)})()?arrPairs(hd):arrange(hd,1));
     const fin=s==m.w,cg=(m.cg||[]).includes(s),lf=lfv(hd),tv=tk[s]||0;
     const wt=m.w>=0&&s%2==m.w%2;
     const nmv=String(S.players[s].name).trim(),pr=nmv.split(/\s+/),w1=pr[0]||'',w2=pr.slice(1).join(' '),ML=Math.max([...w1].length,[...w2].length),NL=[...nmv].length;
