@@ -118,7 +118,8 @@ body.g #stg{display:block}
 .rvr{width:848px;height:74px;border-radius:10px;background:#0004;border:2px solid #fff2}
 .rvr.win{border-color:#ffe14d;background:#ffd54a2e;box-shadow:0 0 0 2px #ffd54acc,0 0 16px 4px #ffd54ae6,inset 0 0 14px #ffd54aaa;animation:ledp 1.3s ease-in-out infinite}
 @keyframes ledp{50%{box-shadow:0 0 0 2px #ffd54a99,0 0 8px 2px #ffd54a99,inset 0 0 8px #ffd54a66}}
-.rvr.cgt{border-color:#ff5252;background:#ff52521f}
+.rvr.cgt{border-color:#ff5252;background:#ff52522e;box-shadow:0 0 0 2px #ff5252cc,0 0 16px 4px #ff5252e6,inset 0 0 14px #ff5252aa;animation:ledr 1.3s ease-in-out infinite}
+@keyframes ledr{50%{box-shadow:0 0 0 2px #ff525299,0 0 8px 2px #ff525299,inset 0 0 8px #ff525266}}
 .rvl{width:138px;height:68px;line-height:1.15}
 #stg .rvl *{position:static}
 .rn{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700}
@@ -126,8 +127,9 @@ body.g #stg{display:block}
 .rvl .dot{display:block;width:11px;height:11px;border-radius:50%;flex:none}
 .rs{font-size:14px;color:#cfd8dc;display:flex;align-items:center;margin-top:7px;white-space:nowrap}
 .rs em{font-style:normal;font-weight:800;border-radius:4px;padding:1px 6px;color:#222}
-.rs em.g{background:#ffd54a;font-size:25px;line-height:1.1;padding:2px 9px;letter-spacing:.3px;box-shadow:0 0 8px #ffd54a}
-.rs em.r{background:#ff5252;color:#fff}
+.rs em.g{background:#ffd54a;font-size:25px;line-height:.95;padding:1px 9px;letter-spacing:.3px;box-shadow:0 0 8px #ffd54a}
+.rs em.r{background:#ff5252;color:#fff;font-size:20px;line-height:1;padding:3px 5px;letter-spacing:0;box-shadow:0 0 8px #ff5252}
+.rs em.r.es{font-size:13px;padding:4px 4px}
 .rt{font-size:13px;color:#ffd54a;font-weight:700}
 .rt b{font-size:16px;color:#fff}
 .hp{left:938px;top:106px;width:326px;background:#0005;border-radius:10px;padding:6px 8px;border:2px solid #fff2}
@@ -486,14 +488,14 @@ box-shadow:0 0 0 1px #000a,0 10px 22px #000b,0 2px 5px #0009,inset 0 1px 0 #ffff
 #stg .sb .pl em .kn{letter-spacing:0!important}
 
 /* ortadaki TUR / Gösterge / Deste etiketleri: ıstaka plakası stili */
-#stg .lb{height:27px!important;line-height:23px!important;padding:0 3px!important;border-radius:7px!important;font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-weight:700!important;font-size:15px!important;letter-spacing:.2px!important;text-transform:uppercase;color:#1a0f03!important;text-shadow:0 1px 0 #ffe9a8bb,0 -1px 0 #0003!important;background:linear-gradient(180deg,#fff5 0,#fff0 28%,#0000 66%,#7a551644 100%),url(data:image/webp;base64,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) center/100% 100% no-repeat,#e3b64c;border:2px solid #e9c765!important;box-shadow:inset 0 1px 0 #fffb,inset 0 -2px 3px #7a551699,0 0 0 2px #6b3d17,0 0 0 3px #26120a,0 3px 7px #000b!important;text-overflow:clip!important}
+#stg .lb,#stg .rvl .pl,#stg .rvl .rn span{height:27px!important;line-height:23px!important;padding:0 3px!important;border-radius:7px!important;font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-weight:700!important;font-size:15px!important;letter-spacing:.2px!important;text-transform:uppercase;color:#1a0f03!important;text-shadow:0 1px 0 #ffe9a8bb,0 -1px 0 #0003!important;background:linear-gradient(180deg,#fff5 0,#fff0 28%,#0000 66%,#7a551644 100%),url(data:image/webp;base64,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) center/100% 100% no-repeat,#e3b64c;border:2px solid #e9c765!important;box-shadow:inset 0 1px 0 #fffb,inset 0 -2px 3px #7a551699,0 0 0 2px #6b3d17,0 0 0 3px #26120a,0 3px 7px #000b!important;text-overflow:clip!important}
 #stg .lb:not([style*="width"]){width:80px!important;margin-left:5px!important}
 
 /* SKOR / FARK / EL panelleri: ıstaka plakası stili */
-#stg .sc{background:linear-gradient(180deg,#fff5 0,#fff0 28%,#0000 66%,#7a551644 100%),url(data:image/webp;base64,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) center/100% 100% no-repeat,#e3b64c!important;border:2px solid #e9c765!important;box-shadow:inset 0 1px 0 #fffb,inset 0 -2px 3px #7a551699,0 0 0 2px #6b3d17,0 0 0 3px #26120a,0 5px 10px #000b!important;color:#1a0f03!important;font-family:"Times New Roman",Times,"Liberation Serif",serif!important}
-#stg .sc{background-size:100% 100%,112% 100%,auto!important;background-position:0 0,left center,0 0!important}
+#stg .sc,#stg .lp,#stg .hp,#stg .ob[data-a="arr"],#stg .ob[data-a="arrp"],#stg .ob[data-a="bk"],#stg .rack .vbt,#stg .ov.hz{background:linear-gradient(180deg,#fff5 0,#fff0 28%,#0000 66%,#7a551644 100%),url(data:image/webp;base64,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) center/100% 100% no-repeat,#e3b64c!important;border:2px solid #e9c765!important;box-shadow:inset 0 1px 0 #fffb,inset 0 -2px 3px #7a551699,0 0 0 2px #6b3d17,0 0 0 3px #26120a,0 5px 10px #000b!important;color:#1a0f03!important;font-family:"Times New Roman",Times,"Liberation Serif",serif!important}
+#stg .sc,#stg .lp,#stg .hp,#stg .ob[data-a="arr"],#stg .ob[data-a="arrp"],#stg .ob[data-a="bk"],#stg .rack .vbt,#stg .ov.hz{background-size:100% 100%,112% 100%,auto!important;background-position:0 0,left center,0 0!important}
 #stg .sc::before{border:1px solid #7a551655!important}
-#stg .sc *{font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-weight:700!important;color:#1a0f03!important;text-shadow:0 1px 0 #ffe9a8bb,0 -1px 0 #0003!important;font-variant-numeric:lining-nums!important}
+#stg .sc *,#stg .lp *,#stg .hp *{font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-weight:700!important;color:#1a0f03!important;text-shadow:0 1px 0 #ffe9a8bb,0 -1px 0 #0003!important;font-variant-numeric:lining-nums!important}
 #stg .sc .sh{background:linear-gradient(90deg,#0000,#7a5516 50%,#0000) bottom/100% 1px no-repeat!important}
 #stg .sc .sh .bkb{color:#ffe9a3!important;text-shadow:0 1px 0 #0008!important;background:linear-gradient(180deg,#7a5524,#34200a)!important;border:1px solid #ffd54a}
 #stg .sc1 .sr+.sr{box-shadow:0 -1px 0 #7a551655!important}
@@ -510,9 +512,36 @@ box-shadow:0 0 0 1px #000a,0 10px 22px #000b,0 2px 5px #0009,inset 0 1px 0 #ffff
 #stg .sc2 .val{font-size:40px!important}
 #stg .sc2 .val .of{font-size:19px!important}
 
+#stg .ob[data-a="arr"],#stg .ob[data-a="arrp"],#stg .ob[data-a="bk"]{border-radius:16px!important;font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-weight:700!important;color:#1a0f03!important;text-shadow:0 1px 0 #ffe9a8bb,0 -1px 0 #0003!important;font-variant-numeric:lining-nums!important;letter-spacing:.3px}
+#stg .rack .vbt{color:#1a0f03!important}
+#stg .rack .vbt .vic{color:#1a0f03!important;filter:drop-shadow(0 1px 0 #ffe9a8bb)}
+#stg .rack .vbt.on{box-shadow:inset 0 1px 0 #fffb,inset 0 -2px 3px #7a551699,0 0 0 2px #6b3d17,0 0 0 3px #26120a,0 0 14px 4px #3fe06a,0 5px 10px #000b!important}
+#stg .ov.hz{letter-spacing:1.5px!important;white-space:nowrap}
+#stg .ov.hz,#stg .ov.hz *{font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-weight:700!important;color:#1a0f03!important;text-shadow:0 1px 0 #ffe9a8bb,0 -1px 0 #0003!important;font-variant-numeric:lining-nums!important}
 #stg .pnote{position:absolute;left:812px;top:226px;width:236px;box-sizing:border-box;padding:9px 12px;text-align:center;font-size:15px;line-height:1.3;font-weight:700;color:#2b1a05;text-shadow:0 1px 0 #fff7;background:linear-gradient(180deg,#f8e08f 0,#e3b64c 48%,#b98a2a 100%);border:2px solid #7a5516;border-radius:10px;box-shadow:inset 0 1px 0 #fffa,0 3px 8px #000b;pointer-events:none;z-index:6;animation:pnin .35s ease-out}
 @keyframes pnin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 #stg .hp .ht th:nth-child(2),#stg .hp .ht th:nth-child(3){width:92px;max-width:none}
+/* bitiş ekranı yazıları: FARK tabelasının serif stili */
+#stg .rvl,#stg .rvl *,#stg .lp,#stg .lp *,#stg .hp,#stg .hp *,#stg .dcs,#stg .dct,#stg .dct *,#stg .fnl,#stg .fnl *,#stg .ov.rvp,#stg .ov.rvp *{font-family:"Times New Roman",Times,"Liberation Serif",serif!important;font-weight:700!important;font-variant-numeric:lining-nums tabular-nums!important}
+#stg .rvl .rn{font-size:21px}
+#stg .rvl .rs{font-size:15px}
+#stg .lp .cp{font-size:16px}
+#stg .lp table{font-size:16px}
+#stg .lp th{font-size:15px}
+#stg .hp .ht th{font-size:16px}
+#stg .hp .ht td{font-size:16px}
+#stg .hp .hpt{font-size:24px}
+#stg .dct .dcs,#stg .dcs{font-size:26px}
+#stg .hp td,#stg .hp th,#stg .lp td,#stg .lp th{border-color:#1a0f03!important}
+#stg .hp .dot,#stg .lp .dot{background:#1a0f03!important}
+#stg .lp .cp{text-align:center!important}
+#stg .lp,#stg .hp{border-radius:10px}
+#stg .hp .ht th:nth-child(3),#stg .hp .ht td:nth-child(3){border-left:2px solid #1a0f03!important;padding-left:5px}
+#stg .rvl .pl,#stg .rvl .rn span{display:inline-block!important;height:auto!important;line-height:1.2!important;padding:1px 8px!important;font-size:19px!important;text-transform:none!important;border-width:1.5px!important;border-radius:6px!important;box-shadow:inset 0 1px 0 #fffb,inset 0 -2px 3px #7a551699,0 0 0 1.5px #6b3d17,0 2px 4px #000a!important;white-space:nowrap}
+#stg .rvl .pl{font-size:15px!important;padding:1px 7px!important;text-transform:uppercase!important}
+#stg .rvl .rn span{max-width:104px;overflow:hidden;text-overflow:ellipsis!important}
+#stg .rvl .rs{gap:6px;margin-top:6px}
+#stg .rvl .rn{gap:7px}
 </style>
 <h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>window.VOICE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'turn:global.relay.metered.ca:80',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:443',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'}];</script>
@@ -727,7 +756,7 @@ function leftP(h){
   vals.sort((a,b)=>b-a);
   return (tot-vals.slice(0,7).reduce((a,b)=>a+b,0))*2;
 }
-const lfv=h=>{const p=leftP(h);return p==null?left(h):p};
+const lfv=h=>{const a=left(h),p=leftP(h);return p==null?a:Math.min(a,p)};
 function left(h){
   const[cnt,J]=cnts(h),memo={};
   function lo(j){
@@ -1305,14 +1334,14 @@ function revOrd(hd,m){
 function reveal(){
   const m=S.rvm||{w:-1,cg:[]},TC=['#7cd1ff','#ff9e80'],tk=S.tk||[0,0,0,0];
   let h='';
-  const tmr=seat>=0?seat%2:0,O0=[tmr,tmr+2,1-tmr,3-tmr],O=m.w>=0?[m.w].concat(O0.filter(x=>x!=m.w)):O0;
+  const tmr=seat>=0?seat%2:0,O0=[tmr,tmr+2,1-tmr,3-tmr],O=m.w>=0?[m.w,(m.w+2)%4].concat(O0.filter(x=>x%2!=m.w%2).sort((a,b)=>((m.cg||[]).includes(b)?1:0)-((m.cg||[]).includes(a)?1:0))):O0;
   for(let r=0;r<4;r++){
     const s=O[r],y=106+r*78,hd=S.hands[s]||[],by={},mine=s%2==tmr,tc=mine?'#ffd54a':'#ff6b5e';
     hd.forEach(t=>by[t.i]=t);
-    const ord=s==m.w?revOrd(hd,m):(leftP(hd)!=null?arrPairs(hd):arrange(hd));
+    const ord=s==m.w?revOrd(hd,m):((()=>{const pl=leftP(hd);return pl!=null&&pl<left(hd)})()?arrPairs(hd):arrange(hd));
     const fin=s==m.w,cg=(m.cg||[]).includes(s),lf=lfv(hd),tv=tk[s]||0;
     h+=`<div class="rvr${fin?' win':cg?' cgt':''}" style="left:12px;top:${y}px${fin||cg?'':';background:'+(mine?'#ffd54a26':'#ff3d3d2e')+';border-color:'+(mine?'#ffd54a66':'#ff6b5e66')}"></div>`;
-    h+=`<div class="rvl" style="left:22px;top:${y+4}px"><div class="rn"><i class="dot" style="background:${tc}"></i><span>${esc(S.players[s].name)}</span></div><div class="rs">${s!=seat&&seat>=0&&s%2==seat%2?'EŞ'+(cg||!(m.w>=0&&s%2==m.w%2)?' · ':''):''}${fin?'<em class="g" style="'+(s!=seat&&seat>=0&&s%2==seat%2?'margin-left:6px;':'')+'">BİTTİ</em>':cg?'<em class="r">YAKALANDI</em>':(m.w>=0&&s%2==m.w%2?'':'kalan '+lf)}</div></div>`;
+    h+=`<div class="rvl" style="left:22px;top:${y+4}px"><div class="rn"><i class="dot" style="background:${tc}"></i><span>${esc(S.players[s].name)}</span></div><div class="rs">${s!=seat&&seat>=0&&s%2==seat%2?'<b class="pl">EŞ</b>':''}${fin?'<em class="g" style="'+(s!=seat&&seat>=0&&s%2==seat%2?'':'')+'">BİTTİ</em>':cg?'<em class="r'+(s!=seat&&seat>=0&&s%2==seat%2?' es':'')+'">YAKALANDI</em>':(m.w>=0&&s%2==m.w%2?'':'<b class="pl">KALAN '+lf+'</b>')}</div></div>`;
     let nt=0,G=0,gp=0;
     ord.forEach(id=>{if(id==-2){G+=22;return}if(id==-1){if(nt>0||G>0)gp=1;return}if(!by[id])return;if(gp){G+=14;gp=0}nt++});
     const room=659;let st=45,gs=1;
@@ -1330,7 +1359,7 @@ function reveal(){
 }
 function lossTbl(){
   const hs=S.hist||[];if(!hs.length)return'';
-  const TC=['#7cd1ff','#ff9e80'],tot=[0,0,0,0],mp=x=>{const m=MUL[x.y]?MUL[x.y][x.b||0]:1;return (x.lk||[]).map(v=>v==null?null:v*10*m)};
+  const TC=['#7cd1ff','#ff9e80'],tot=[0,0,0,0],mp=x=>{const m=MUL[x.y]?MUL[x.y][x.b||0]:1;return (x.lp&&x.lp.length==4)?x.lp.slice():(x.lk||[]).map(v=>v==null?null:v*10*m)};
   hs.forEach(x=>{const lp=mp(x);[0,1,2,3].forEach(s=>{if(lp[s]!=null)tot[s]+=lp[s]})});
   const P=[0,1,2,3].sort((a,b)=>tot[b]-tot[a]||a-b);
   const rows=hs.map(x=>{const lp=mp(x);return `<tr><td>${x.h}</td>${P.map(s=>{const v=lp[s];if(v==null)return'<td class="mu">–</td>';return '<td>'+v+'</td>'}).join('')}</tr>`}).join('');
@@ -1406,11 +1435,11 @@ function render(){
     const dct=over?'':`<div class="dct gr">${dc}</div>`;
     const bw='';
     if(rv)h+=reveal()+bw+fnl+dct+(over||!notes?'':`<div class="ov rvp gr">${notes}</div>`);
-    else h+=`<div class="ov" style="left:370px;top:322px;width:540px;padding:20px 24px;pointer-events:none;background:linear-gradient(180deg,#0d3159,#06182e);border:3px solid #ffd54a;border-radius:16px;box-shadow:0 0 0 2px #000a,0 10px 28px #000b,inset 0 1px 0 #ffffff40;font-size:38px;font-weight:900;letter-spacing:5px;color:#ffd54a;text-shadow:0 3px 0 #000">OYUN HAZIRLANIYOR${notes?'<div style="font-size:18px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:none;margin-top:10px">'+notes+'</div>':''}</div>`+dct;
+    else h+=`<div class="ov hz" style="left:370px;top:322px;width:540px;padding:20px 24px;pointer-events:none;background:linear-gradient(180deg,#0d3159,#06182e);border:3px solid #ffd54a;border-radius:16px;box-shadow:0 0 0 2px #000a,0 10px 28px #000b,inset 0 1px 0 #ffffff40;font-size:38px;font-weight:900;letter-spacing:5px;color:#ffd54a;text-shadow:0 3px 0 #000">OYUN HAZIRLANIYOR${notes?'<div style="font-size:18px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:none;margin-top:10px">'+notes+'</div>':''}</div>`+dct;
   }
   if(S.phase=='deal'&&seat>=0){
     const bl=S.used[tm]?'BANKO KULLANILDI':S.breq[tm]!=null?'ONAY BEKLİYOR':'BANKO';
-    h+=`<button class="ob gr" data-a="bk" style="left:1074px;top:26px;font-size:14px;line-height:1.1" ${S.used[tm]||S.breq[tm]!=null?'disabled':''}>${bl}</button>`;
+    h+=`<button class="ob gr" data-a="bk" style="left:1074px;top:26px;font-size:${bl.length>6?11:14}px;line-height:1.1;padding:0 2px" ${S.used[tm]||S.breq[tm]!=null?'disabled':''}>${bl}</button>`;
     if(S.breq[tm]!=null&&S.breq[tm]!=seat)h+=`<div class="ov" style="top:300px;z-index:8;font-size:24px">Eşiniz banko kullanmak istiyor<br><button class="p" data-a="bkok">Evet</button> <button data-a="bkno">Hayır</button></div>`;
   }
   if(menu){
