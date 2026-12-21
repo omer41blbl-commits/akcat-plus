@@ -779,7 +779,7 @@ body:not(.g) #app .card.rc>b{position:relative!important;left:auto!important;top
 body:not(.g) #app #nm::placeholder{color:transparent!important}
 body:not(.g) #app #nm:placeholder-shown{background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27130%27%20height=%2742%27%20viewBox=%270%200%20130%2042%27%3E%3Cg%20font-family=%27Times%20New%20Roman,Times,serif%27%20font-weight=%27700%27%20fill=%27%235a3a12%27%20fill-opacity=%27.78%27%20text-anchor=%27middle%27%3E%3Ctext%20x=%2765%27%20y=%2718%27%20font-size=%2716%27%20letter-spacing=%273%27%3E%C4%B0S%C4%B0M%3C/text%3E%3Ctext%20x=%2765%27%20y=%2735%27%20font-size=%2713%27%20letter-spacing=%271.2%27%3EMAX%207%20HANE%3C/text%3E%3C/g%3E%3C/svg%3E") center/130px 42px no-repeat,linear-gradient(180deg,#fff2bd 0,#f8d771 22%,#e9ab3b 52%,#cb8721 54%,#f1c45c 100%)!important}
 </style>
-<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 21.12.2026 14:54</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 21.12.2026 14:22</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>window.VOICE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'turn:global.relay.metered.ca:80',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:443',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'}];</script>
 <script>
 const TEST_UI=false;
@@ -1871,7 +1871,7 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
     if(!ROOM){try{ROOM=sessionStorage.getItem('mc_room')||''}catch(e){}}
     if(!ROOM){
       ROOM=await new Promise(res=>{
-        $('app').innerHTML=`<button class="p" id="rn">YENİ ODA AÇ</button><div class="card rc"><b>ODAYA KATIL</b><div class="mut" style="margin-top:4px">MEVCUT BİR ODAYA KATILMAK İÇİN 2 HANELİ KODU YAZ</div><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="2" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" autocomplete="off"><button id="rj">KATIL</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div><button id="inst" type="button">ANDROID CİHAZA İNDİRMEK İÇİN TIKLA</button>`;
+        $('app').innerHTML=`<button class="p" id="rn">YENİ ODA AÇ</button><div class="card rc"><b>ODAYA KATIL</b><div class="mut" style="margin-top:4px">MEVCUT BİR ODAYA KATILMAK İÇİN 2 HANELİ KODU YAZ</div><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="2" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" autocomplete="off"><button id="rj">KATIL</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div>`;
         $('rn').onclick=async()=>{$('rn').disabled=true;let c='';for(let t=0;t<40;t++){c=String(Math.floor(Math.random()*100)).padStart(2,'0');try{const d=await db.doc('games/'+c).get();if(!(d&&d.exists))break}catch(e){break}}res(c)};
         const go=()=>{const c=String($('rc').value).trim().toUpperCase().replace(/[^0-9]/g,'');if(c.length!=2){$('rm').textContent='2 HANELİ ODA KODUNU YAZ.';return}
           $('rm').textContent='ODA ARANIYOR…';
@@ -1958,38 +1958,4 @@ new MutationObserver(function(){if(!q)q=requestAnimationFrame(fitRk)}).observe(s
 addEventListener('resize',function(){setTimeout(fitRk,60)});
 })();
 </script>
-<style id="instbtn">
-#inst{display:block;position:relative;margin:90px auto 0;max-width:100%;z-index:2;padding:8px 16px;border-radius:12px;border:2px solid #fff3b0;background:linear-gradient(180deg,#ffe58a 0,#e9b63f 50%,#b98a2a 100%);color:#3a2204;font:700 12px/1.2 "Times New Roman",Times,serif;letter-spacing:.5px;box-shadow:0 4px 12px #000a,inset 0 1px 0 #fffa;white-space:normal;text-align:center;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#inst:active{transform:scale(.97)}
-body:not(.g) #app #inst{width:auto!important;min-height:0!important;height:auto!important;padding:7px 16px!important;font-size:12px!important;line-height:1.2!important;border-radius:11px!important;margin:90px auto 0!important;letter-spacing:.5px!important}
-html.sa #inst{display:none}
-#instm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:#000b;padding:24px}
-#instm.on{display:flex}
-#instm div{max-width:340px;background:linear-gradient(180deg,#0f3b4a,#06242e);border:3px solid #e9b63f;border-radius:18px;padding:22px 20px;color:#fff;font:600 16px/1.5 system-ui,sans-serif;text-align:center}
-#instm b{color:#ffd54a}
-#instm button{margin-top:14px;padding:10px 26px;border-radius:12px;border:2px solid #fff3b0;background:#e9b63f;color:#3a2204;font:700 16px "Times New Roman",serif}
-</style><script>
-(function(){
-  var dp=null;
-  var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  if(sa){document.documentElement.classList.add('sa');return}
-  /* Tarayıcının "ana ekrana ekle" kurulumu için manifest (yoksa) otomatik üretilir */
-  try{if(!document.querySelector('link[rel="manifest"]')){
-    var ai=document.querySelector('link[rel="apple-touch-icon"]'),im=new Image();
-    im.onload=function(){try{
-      var ic=[192,512].map(function(z){var c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,0,0,z,z);return{src:c.toDataURL('image/png'),sizes:z+'x'+z,type:'image/png',purpose:'any'}});
-      var u=location.href.split('#')[0];
-      var mf={name:'AKÇAT PLUS Okey',short_name:'AKÇAT PLUS',lang:'tr',start_url:u,scope:u.replace(/[^\/]*$/,''),display:'standalone',orientation:'any',background_color:'#123a52',theme_color:'#123a52',icons:ic};
-      var l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(mf));document.head.appendChild(l);
-    }catch(e){}};
-    if(ai)im.src=ai.href;
-  }}catch(e){}
-  var pend=0;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(pend){pend=0;var p=dp;dp=null;p.prompt()}});
-  addEventListener('appinstalled',function(){document.documentElement.classList.add('sa')});
-  /* buton lobi sayfası her çizildiğinde yeniden oluştuğu için tıklama belgeden dinlenir */
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('#inst');if(!b)return;
-    if(dp){var p=dp;dp=null;p.prompt()}else pend=1;
-  });
-})();
-</script></body></html>
+</body></html>
