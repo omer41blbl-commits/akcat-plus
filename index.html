@@ -1873,13 +1873,13 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
     if(!ROOM){try{ROOM=sessionStorage.getItem('mc_room')||''}catch(e){}}
     if(!ROOM){
       ROOM=await new Promise(res=>{
-        $('app').innerHTML=`<button class="p" id="rn">YENİ ODA AÇ</button><button class="p" id="rb">BOTLARLA OYNA</button><div id="rbn" class="card rc" style="display:none"><b>BOTLARLA OYNA</b><div class="mut" style="margin-top:4px">ADINI YAZ, 3 BOTLA OYUN HEMEN BAŞLASIN</div><div class="row" style="margin-top:8px"><input id="bn" placeholder="Adın (en fazla 7 harf)" maxlength="7" oninput="this.value=this.value.split(' ')[0].toLocaleUpperCase('tr')" autocapitalize="characters" autocomplete="off"><button id="bg">BAŞLA</button></div></div><div class="card rc"><b>ODAYA KATIL</b><div class="mut" style="margin-top:4px">MEVCUT BİR ODAYA KATILMAK İÇİN 2 HANELİ KODU YAZ</div><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="2" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" autocomplete="off"><button id="rj">KATIL</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div>`;
+        $('app').innerHTML=`<button class="p" id="rn">YENİ ODA AÇ</button><button class="p" id="rb">BOTLARLA OYNA</button><div class="card rc"><b>ODAYA KATIL</b><div class="mut" style="margin-top:4px">MEVCUT BİR ODAYA KATILMAK İÇİN 2 HANELİ KODU YAZ</div><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="2" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" autocomplete="off"><button id="rj">KATIL</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div>`;
         const newCode=async()=>{let c='';for(let t=0;t<40;t++){c=String(Math.floor(Math.random()*100)).padStart(2,'0');try{const d=await db.doc('games/'+c).get();if(!(d&&d.exists))break}catch(e){break}}return c};
         $('rn').onclick=async()=>{$('rn').disabled=true;$('rb').disabled=true;res(await newCode())};
-        $('rb').onclick=()=>{$('rbn').style.display='block';$('bn').focus()};
-        const gob=async()=>{const nm=(fn1($('bn').value)||'').toLocaleUpperCase('tr').slice(0,7);if(!nm){$('bn').placeholder='Önce adını yaz';$('bn').focus();return}
-          $('bg').disabled=true;$('rn').disabled=true;$('rb').disabled=true;botName=nm;res(await newCode())};
-        $('bg').onclick=gob;$('bn').onkeydown=e=>{if(e.key=='Enter')gob()};
+        $('rb').onclick=()=>{$('app').innerHTML=`<div class="card rc"><div class="row"><input id="bn" placeholder="ADIN" maxlength="7" oninput="this.value=this.value.split(' ')[0].toLocaleUpperCase('tr')" autocapitalize="characters" autocomplete="off"><button id="bg">KATIL</button></div></div>`;$('bg').onclick=gob;$('bn').onkeydown=e=>{if(e.key=='Enter')gob()}};
+        const gob=async()=>{const nm=(fn1($('bn').value)||'').toLocaleUpperCase('tr').slice(0,7);if(!nm){$('bn').placeholder='ADINI YAZ';$('bn').focus();return}
+          $('bg').disabled=true;botName=nm;res(await newCode())};
+
         const go=()=>{const c=String($('rc').value).trim().toUpperCase().replace(/[^0-9]/g,'');if(c.length!=2){$('rm').textContent='2 HANELİ ODA KODUNU YAZ.';return}
           $('rm').textContent='ODA ARANIYOR…';
           db.doc('games/'+c).get().then(d=>{if(d&&d.exists)res(c);else $('rm').textContent='BÖYLE BİR ODA BULUNAMADI.'}).catch(()=>{$('rm').textContent='BAĞLANTI HATASI, TEKRAR DENE.'})};
@@ -1889,7 +1889,7 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
     try{sessionStorage.setItem('mc_room',ROOM);history.replaceState(null,'',location.pathname)}catch(e){}
     me=(user&&await user.id())||('g'+Math.random().toString(36).slice(2));
     ref=db.doc('games/'+ROOM);
-    if(botName){const bn=botName;botName='';S={phase:'lobby',players:[{id:me,name:bn}].concat([1,2,3].map(n=>({id:'bot'+n+'_'+Date.now(),name:'Bot '+n,bot:1}))),tn:['A Takımı','B Takımı'],score:[0,0]};startGame()}
+    if(botName){const bn=botName;botName='';S={phase:'lobby',players:[{id:me,name:bn}].concat([1,2,3].map(n=>({id:'bot'+n+'_'+Date.now(),name:'Bot '+n,bot:1}))),tn:[bn,'BOT'],score:[0,0]};startGame()}
     ref.onSnapshot(s=>{S=s.exists?JSON.parse(JSON.stringify(s.data())):null;if(S)nrm();if(S&&(!S.tn||!S.score))Object.assign(S,{tn:['A Takımı','B Takımı'],score:[0,0],phase:'lobby',players:S.players||[]});render()},e=>{$('app').textContent='Bağlantı hatası.'});
   }catch(e){$('app').textContent='Oyun başlatılamadı.'}
 })();
