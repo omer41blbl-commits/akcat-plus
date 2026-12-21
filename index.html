@@ -153,7 +153,7 @@ box-shadow:0 0 0 3px #e9bd4a,0 0 0 5px #5a3d0c,0 8px 16px #000a,inset 0 2px 0 #f
 body.g #bgx{display:block;top:-300px;bottom:-300px;left:-20px;right:-20px}
 #ver{position:fixed!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 40px)!important;z-index:99999!important;font:600 12px/1 system-ui,sans-serif!important;color:#ffe9a8!important;opacity:.85!important;pointer-events:none;text-shadow:0 1px 3px #000!important;-webkit-text-fill-color:#ffe9a8!important;filter:none!important;mix-blend-mode:normal!important;background:none!important}
 body.g #ver{display:none}
-:root:has(body.g){padding-top:0;padding-bottom:0;background:#0f3043}
+:root:has(body.g){padding:0;overflow:hidden;min-height:calc(100vh + 700px);background-color:#0f3043;background-repeat:no-repeat;background-size:cover;background-position:center -350px;background-attachment:scroll}
 #bgx.red::after{content:"";position:absolute;inset:0;background:#8f1d1d73}
 #stg{background:none;overflow:visible}
 .gl{translate:calc(var(--ex,0px)*-1) 0}
@@ -777,7 +777,7 @@ body:not(.g) #app .card.rc>b{position:relative!important;left:auto!important;top
 body:not(.g) #app #nm::placeholder{color:transparent!important}
 body:not(.g) #app #nm:placeholder-shown{background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27130%27%20height=%2742%27%20viewBox=%270%200%20130%2042%27%3E%3Cg%20font-family=%27Times%20New%20Roman,Times,serif%27%20font-weight=%27700%27%20fill=%27%235a3a12%27%20fill-opacity=%27.78%27%20text-anchor=%27middle%27%3E%3Ctext%20x=%2765%27%20y=%2718%27%20font-size=%2716%27%20letter-spacing=%273%27%3E%C4%B0S%C4%B0M%3C/text%3E%3Ctext%20x=%2765%27%20y=%2735%27%20font-size=%2713%27%20letter-spacing=%271.2%27%3EMAX%207%20HANE%3C/text%3E%3C/g%3E%3C/svg%3E") center/130px 42px no-repeat,linear-gradient(180deg,#fff2bd 0,#f8d771 22%,#e9ab3b 52%,#cb8721 54%,#f1c45c 100%)!important}
 </style>
-<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 21.12.2026 13:11</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 21.12.2026 13:38</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>window.VOICE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'turn:global.relay.metered.ca:80',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:443',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'}];</script>
 <script>
 const TEST_UI=false;
@@ -1523,7 +1523,7 @@ function act(a,v){
 let msgT;
 function toast(m){const e=$('msg');if(e){e.textContent=m;clearTimeout(msgT);msgT=setTimeout(render,3000)}}
 function fit(){
-  try{const hs=document.documentElement.style;if(!hs.backgroundImage){const bi=getComputedStyle($('bgx')).backgroundImage;if(bi&&bi!='none'){hs.backgroundImage=bi;hs.backgroundSize='cover';hs.backgroundPosition='center';hs.backgroundRepeat='no-repeat';hs.backgroundAttachment='fixed'}}}catch(e){}
+  try{const hs=document.documentElement.style;if(!hs.backgroundImage){const bi=getComputedStyle($('bgx')).backgroundImage;if(bi&&bi!='none'){hs.backgroundImage=bi}}}catch(e){}
   const st=$('stg'),v=window.visualViewport,W=v?v.width:innerWidth,H=v?v.height:innerHeight,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;
   const sa=getComputedStyle($('sa')),L=0,R=parseFloat(sa.paddingRight)||0;let T=parseFloat(sa.paddingTop)||0,B=parseFloat(sa.paddingBottom)||0;
   if(W<H&&H>=screen.height-8){if(T<1)T=54;if(B<1)B=24}
