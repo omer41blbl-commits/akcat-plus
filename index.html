@@ -784,7 +784,7 @@ body:not(.g) #app .card.rc>b{position:relative!important;left:auto!important;top
 body:not(.g) #app #nm::placeholder{color:transparent!important}
 body:not(.g) #app #nm:placeholder-shown{background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27130%27%20height=%2742%27%20viewBox=%270%200%20130%2042%27%3E%3Cg%20font-family=%27Times%20New%20Roman,Times,serif%27%20font-weight=%27700%27%20fill=%27%235a3a12%27%20fill-opacity=%27.78%27%20text-anchor=%27middle%27%3E%3Ctext%20x=%2765%27%20y=%2718%27%20font-size=%2716%27%20letter-spacing=%273%27%3E%C4%B0S%C4%B0M%3C/text%3E%3Ctext%20x=%2765%27%20y=%2735%27%20font-size=%2713%27%20letter-spacing=%271.2%27%3EMAX%207%20HANE%3C/text%3E%3C/g%3E%3C/svg%3E") center/130px 42px no-repeat,linear-gradient(180deg,#fff2bd 0,#f8d771 22%,#e9ab3b 52%,#cb8721 54%,#f1c45c 100%)!important}
 </style>
-<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 22.12.2026 14:20</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 22.12.2026 14:55</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>window.VOICE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'turn:global.relay.metered.ca:80',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:443',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'}];</script>
 <script>
 const TEST_UI=false;
@@ -1135,7 +1135,7 @@ function ftype(s,t){
   return okF?'co':'c';
 }
 function finish(s,t){
-  const ft=s%2,ot=1-ft,okF=isJ(t),ty=ftype(s,t),oh=[0,1,2,3].filter(x=>x%2==ot),lf=oh.map(x=>lfv(S.hands[x]));
+  const ft=s%2,ot=1-ft,okF=isJ(t),ty=ftype(s,t),oh=[0,1,2,3].filter(x=>x%2==ot),lf=oh.map(x=>S.tur&&S.tur.s==x?0:lfv(S.hands[x]));
   const sum=lf[0]+lf[1],bo=S.bank[ot]?1:0,bf=S.bank[ft]?1:0,b=bo+bf;
   const base=bo&&bf?-700:bf?-300:bo?-400:-200,fd=base-BON[ty][b],pen=sum*10*MUL[ty][b];
   const cg=oh.filter((x,i)=>lf[i]==0),cp=cg.length?CPN[ty][b]:0;
@@ -1178,7 +1178,7 @@ function aiMove(s,w){
     else{const t=S.deck.shift();if(!t){tie();save();return}h.push(t);S.dr={i:t.i,v:'d'};S.stage='discard'}
   }
   if(w){
-    const opts=[];for(let k=0;k<h.length;k++){const r=h.filter((_,i)=>i!=k);if(win(r)||winPairs(r))opts.push(k)}
+    const opts=[];for(let k=0;k<h.length;k++){const r=h.filter((_,i)=>i!=k);if((!(S.tur&&S.tur.s==s)||isJ(h[k]))&&(win(r)||winPairs(r)))opts.push(k)}
     if(opts.length){
       let pk=opts.find(k=>isJ(h[k]));
       if(pk==null){
@@ -1756,11 +1756,11 @@ function render(){
     const dn=S.players[S.dealer].name,over=S.phase=='over',pd=[0,1].filter(t=>(S.pend||[0,0])[t]);
     const notes=(pd.length?'<div class="nt">BANKO onaylandı: '+pd.map(t=>esc(S.tn[t])).join(', ')+'</div>':'')+(!S.redo&&S.hand==8&&(!S.used[0]||!S.used[1])?'<div class="nt">Bu elde kullanılmayan banko hakları otomatik devreye girer.</div>':'')+(!S.redo&&S.hand==9&&Math.abs(S.score[0]-S.score[1])>1000?'<div class="nt">Son el: 1000 puandan fazla geride olan takıma otomatik banko.</div>':'');
     const dc=over?'':'<div class="dcs">'+dcTxt()+'</div><div class="dcb"><i style="width:'+Math.max(0,(S.dd-Date.now())/(S.hand==0?5000:20000)*100)+'%"></i></div>';
-    const fin2='';
+    const fin2=S.redo&&S.phase=='deal'?'<div class="fnl gr"><small>KAZANAN YOK</small><span>EL BERABERE</span></div>':'';
     const wn=S.score[0]==S.score[1]?-1:(S.score[0]<S.score[1]?0:1),fnl=over?'<div class="fnl gr"><small>'+(wn<0?'OYUN BİTTİ':'OYUN BİTTİ · KAZANAN')+'</small><span>'+(wn<0?'BERABERE':'★ '+esc(S.tn[wn]).toLocaleUpperCase('tr')+' ★')+'</span></div>':'';
     const dct=over?'':`<div class="dct gr">${dc}</div>`;
     const bw='';
-    if(rv)h+=reveal()+bw+fnl+dct+(over||!notes?'':`<div class="ov rvp gr">${notes}</div>`);
+    if(rv)h+=reveal()+bw+fnl+fin2+dct+(over||!notes?'':`<div class="ov rvp gr">${notes}</div>`);
     else h+=`<div class="ov hz" style="left:370px;top:322px;width:540px;padding:20px 24px;pointer-events:none;background:linear-gradient(180deg,#0d3159,#06182e);border:3px solid #ffd54a;border-radius:16px;box-shadow:0 0 0 2px #000a,0 10px 28px #000b,inset 0 1px 0 #ffffff40;font-size:38px;font-weight:900;letter-spacing:5px;color:#ffd54a;text-shadow:0 3px 0 #000">OYUN HAZIRLANIYOR${notes?'<div style="font-size:18px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:none;margin-top:10px">'+notes+'</div>':''}</div>`+dct;
   }
   if(S.phase=='deal'&&seat>=0){
