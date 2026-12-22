@@ -784,7 +784,7 @@ body:not(.g) #app .card.rc>b{position:relative!important;left:auto!important;top
 body:not(.g) #app #nm::placeholder{color:transparent!important}
 body:not(.g) #app #nm:placeholder-shown{background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27130%27%20height=%2742%27%20viewBox=%270%200%20130%2042%27%3E%3Cg%20font-family=%27Times%20New%20Roman,Times,serif%27%20font-weight=%27700%27%20fill=%27%235a3a12%27%20fill-opacity=%27.78%27%20text-anchor=%27middle%27%3E%3Ctext%20x=%2765%27%20y=%2718%27%20font-size=%2716%27%20letter-spacing=%273%27%3E%C4%B0S%C4%B0M%3C/text%3E%3Ctext%20x=%2765%27%20y=%2735%27%20font-size=%2713%27%20letter-spacing=%271.2%27%3EMAX%207%20HANE%3C/text%3E%3C/g%3E%3C/svg%3E") center/130px 42px no-repeat,linear-gradient(180deg,#fff2bd 0,#f8d771 22%,#e9ab3b 52%,#cb8721 54%,#f1c45c 100%)!important}
 </style>
-<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 22.12.2026 13:17</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 22.12.2026 14:20</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>window.VOICE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'turn:global.relay.metered.ca:80',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:443',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'}];</script>
 <script>
 const TEST_UI=false;
@@ -1086,7 +1086,7 @@ function arrange0(h,sm){
   sets.sort((x,y)=>x.n-y.n).forEach(x=>use(x.a));
   use(jp);
   const rest=loose.sort((a,b)=>a.c-b.c||a.n-b.n),cl=[];
-  if(sm){g();jp.forEach(t=>{out.push(t.i);used.add(t.i)});rest.forEach(t=>out.push(t.i));while(out[0]==-1)out.shift();return out}
+  if(sm){g();rest.forEach(t=>out.push(t.i));while(out[0]==-1)out.shift();return out}
   rest.forEach(t=>{const L=cl[cl.length-1],p=L&&L[L.length-1];if(p&&p.c==t.c&&t.n-p.n>=1&&t.n-p.n<=2)L.push(t);else cl.push([t])});
   cl.filter(x=>x.length>1).forEach(a=>{g();a.forEach((t,i)=>{if(i&&t.n-a[i-1].n==2)out.push(-2);out.push(t.i);used.add(t.i)})});
   const sg=cl.filter(x=>x.length==1).map(x=>x[0]);
@@ -1624,7 +1624,7 @@ function reveal(){
     const room=659;let st=45,gs=1;
     if(nt>1&&45*(nt-1)+G>room){st=Math.min(45,Math.max(43.5,(room-G*.5)/(nt-1)));gs=G?Math.max(0,Math.min(1,(room-st*(nt-1))/G)):1}
     let x=160,gap=0;
-    ord.forEach(id=>{
+    [...ord].filter((v,i,a)=>v<0||a.indexOf(v)==i).forEach(id=>{
       if(id==-2){x+=22*gs;return}if(id==-1){if(x>160)gap=1;return}
       const t=by[id];if(!t)return;
       if(gap){x+=14*gs;gap=0}
