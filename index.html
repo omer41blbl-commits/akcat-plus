@@ -792,8 +792,88 @@ body:not(.g) #app .card.rc>b{position:relative!important;left:auto!important;top
 body:not(.g) #app #nm::placeholder{color:transparent!important}
 body:not(.g) #app #nm:placeholder-shown{background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27130%27%20height=%2742%27%20viewBox=%270%200%20130%2042%27%3E%3Cg%20font-family=%27Times%20New%20Roman,Times,serif%27%20font-weight=%27700%27%20fill=%27%235a3a12%27%20fill-opacity=%27.78%27%20text-anchor=%27middle%27%3E%3Ctext%20x=%2765%27%20y=%2718%27%20font-size=%2716%27%20letter-spacing=%273%27%3E%C4%B0S%C4%B0M%3C/text%3E%3Ctext%20x=%2765%27%20y=%2735%27%20font-size=%2713%27%20letter-spacing=%271.2%27%3EMAX%207%20HANE%3C/text%3E%3C/g%3E%3C/svg%3E") center/130px 42px no-repeat,linear-gradient(180deg,#fff2bd 0,#f8d771 22%,#e9ab3b 52%,#cb8721 54%,#f1c45c 100%)!important}
 </style>
-<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 25.12.2026 12:35</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 25.12.2026 15:11</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <script>window.VOICE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'turn:global.relay.metered.ca:80',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:443',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'}];</script>
+<script>
+/* ===== GİRİŞ + İSTATİSTİK ===== */
+const IST=(()=>{
+const SAYFA=location.hash==='#istatistik';
+const x=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const kutu=()=>{let d=document.getElementById('ist');if(!d){d=document.createElement('div');d.id='ist';d.style.cssText='position:fixed;inset:0;z-index:1000;overflow:auto;background:#0d2c3d;color:#fff;font:15px system-ui;padding:16px;text-align:center';document.body.appendChild(d)}return d};
+const stil='display:block;margin:8px auto;padding:10px;width:260px;box-sizing:border-box;border-radius:10px;border:0;font:600 15px system-ui';
+let db,u;
+const yaz=p=>p.catch(e=>console.warn('istatistik yazılamadı',e));
+function form(){return new Promise(bitti=>{
+  const d=kutu(),a=firebase.auth();
+  d.innerHTML=`<h2>AKÇAT PLUS</h2><button id="ig" style="${stil}">Google ile giriş yap</button><p id="im"></p><p style="opacity:.7;font-size:12px">Giriş ve oyun istatistikleri kaydedilir.</p>`;
+  const q=i=>d.querySelector('#'+i);
+  const hata=e=>{const c=e.code||'';q('im').textContent=c.includes('popup')||c.includes('not-supported')?'Google penceresi açılamadı. Linki Chrome veya Safari’de açın.':'Giriş yapılamadı: '+c;
+    atla()};
+  /* giriş olmazsa kimse kapıda kalmasın */
+  const atla=()=>{if(q('is'))return;const b=document.createElement('button');b.id='is';b.style.cssText=stil;b.textContent='Şimdilik girişsiz oyna';b.onclick=()=>bitti(null);d.appendChild(b)};
+  q('ig').onclick=()=>(setTimeout(atla,8000),a).signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>bitti(r.user),hata);
+})}
+const adi=()=>u.displayName||(u.email||'?').split('@')[0];
+async function giris(f){
+  db=f;
+  u=await new Promise(r=>{const o=firebase.auth().onAuthStateChanged(k=>{setTimeout(()=>o());r(k)})});
+  if(!u)u=await form();
+  const d=document.getElementById('ist');if(d)d.remove();
+  if(!u)return;
+  if(SAYFA)return sayfa();
+  dugme();
+  let son=0;try{son=+localStorage.getItem('mc_giris')||0}catch(e){}
+  if(Date.now()-son>300000){yaz(db.collection('ist_giris').add({uid:u.uid,ad:adi(),t:Date.now()}));try{localStorage.setItem('mc_giris',Date.now())}catch(e){}}
+  let elId='',kim='';
+  setInterval(()=>{
+    let cid='';try{cid=localStorage.getItem('mc_uid')||''}catch(e){}
+    if(cid&&kim!==cid){kim=cid;yaz(db.doc('ist_oyuncu/'+cid).set({uid:u.uid,ad:adi()}))}
+    if(!S||!S.gid||!S.rvm||!(S.rvm.w>=0)||(S.phase!='deal'&&S.phase!='over'))return;
+    const id=ROOM+'_'+S.gid,h=(S.hist||[]).slice(-1)[0];
+    if(id===elId||!h)return;elId=id;
+    yaz(db.doc('ist_el/'+id).set({t:S.rvm.t,oda:ROOM,el:S.hand,p:S.players.map(p=>({id:p.id,ad:p.name,bot:p.bot?1:0})),w:S.rvm.w,puan:S.score,bitti:S.phase=='over'?1:0}));
+  },2000);
+}
+/* yalnızca yöneticinin açılış ekranında görünen düğme */
+async function dugme(){
+  try{const a=await db.doc('ist_ayar/yonetici').get();if(!a.exists||a.data().uid!==u.uid)return}catch(e){return}
+  const yap=(yazi,yer,z)=>{const b=document.createElement('button');b.textContent=yazi;b.style.cssText='position:fixed;'+yer+';z-index:'+z+';padding:10px 14px;border-radius:10px;border:2px solid #7a5200;background:#ffd400;color:#000;font:700 14px system-ui';document.body.appendChild(b);return b};
+  const ac=yap('📊 İstatistikler','left:12px;top:calc(12px + env(safe-area-inset-top,0px))',999);
+  ac.id='ista';
+  ac.onclick=()=>{const k=yap('✕ Kapat','right:12px;top:calc(12px + env(safe-area-inset-top,0px))',1001);k.id='istk';k.onclick=()=>{const d=document.getElementById('ist');if(d)d.remove();k.remove()};sayfa();kutu().style.paddingTop='64px'};
+  setInterval(()=>{ac.style.display=!S||S.phase=='lobby'?'':'none'},500);
+}
+/* istatistik sayfası: adres sonuna #istatistik */
+async function sayfa(){
+  const d=kutu();d.textContent='Yükleniyor…';
+  const bekle=()=>new Promise(()=>{});
+  try{
+    const a=await db.doc('ist_ayar/yonetici').get();
+    if(!a.exists){
+      d.innerHTML=`<p>${x(u.email)}</p><button id="iz" style="${stil}">Yönetici ben olayım</button>`;
+      d.querySelector('#iz').onclick=()=>db.doc('ist_ayar/yonetici').set({uid:u.uid}).then(sayfa);
+      return bekle();
+    }
+    if(a.data().uid!==u.uid){d.textContent='Bu sayfa yalnızca yöneticiye açık.';return bekle()}
+    const al=async n=>(await db.collection(n).get()).docs.map(k=>Object.assign({_:k.id},k.data()));
+    const[g,o,e]=await Promise.all(['ist_giris','ist_oyuncu','ist_el'].map(al));
+    const harita={};o.forEach(k=>harita[k._]=k);
+    const K={},k=(id,ad)=>K[id]||(K[id]={ad,bugun:0,giris:0,el:0,kazanc:0,bitiris:0,oyun:0,son:0});
+    const bugun=new Date().toDateString();
+    g.forEach(v=>{const r=k(v.uid,v.ad);r.giris++;if(new Date(v.t).toDateString()===bugun)r.bugun++;r.son=Math.max(r.son,v.t)});
+    const kisi=p=>{const h=harita[p.id];return p.bot?null:k(h?h.uid:p.id,h?h.ad:p.ad)};
+    e.sort((m,n)=>n.t-m.t).forEach(v=>v.p.forEach((p,i)=>{const r=kisi(p);if(!r)return;r.el++;if(i%2===v.w%2)r.kazanc++;if(i===v.w)r.bitiris++;
+      if(v.bitti&&v.puan[i%2]<v.puan[1-i%2])r.oyun++}));
+    const zaman=t=>t?new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
+    const tablo=(b,s)=>`<div style="overflow-x:auto"><table style="margin:auto;border-collapse:collapse" border="1" cellpadding="6"><tr>${b.map(c=>'<th>'+c+'</th>').join('')}</tr>${s.map(r=>'<tr>'+r.map(c=>'<td>'+x(c)+'</td>').join('')+'</tr>').join('')}</table></div>`;
+    d.innerHTML='<h3>Oyuncular</h3>'+tablo(['Oyuncu','Bugün giriş','Toplam giriş','El','Kazanılan el','Kendi bitirdiği','Kazanılan oyun','Son giriş'],Object.values(K).map(r=>[r.ad,r.bugun,r.giris,r.el,r.kazanc,r.bitiris,r.oyun,zaman(r.son)]))
+      +'<h3>Son eller</h3>'+tablo(['Zaman','Oda','El','Takım 1','Takım 2','Bitiren'],e.slice(0,100).map(v=>[zaman(v.t),v.oda,v.el,v.p[0].ad+' + '+v.p[2].ad,v.p[1].ad+' + '+v.p[3].ad,v.p[v.w].ad]));
+  }catch(err){d.textContent='Kayıtlar okunamadı: '+(err.code||err.message)}
+  return bekle();
+}
+return{giris};
+})();
+</script>
 <script>
 const TEST_UI=false;
 const nm7=n=>(TEST_UI?'mustafa':[...String(n||'')].slice(0,7).join('')).toLocaleUpperCase('tr');
@@ -2048,6 +2128,7 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
       try{
         await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
         await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+        await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js').catch(()=>{});
         firebase.initializeApp(FB);
         fs0=firebase.firestore();fs0.settings({ignoreUndefinedProperties:true});window.VDB=fs0;
       }catch(e){
@@ -2062,6 +2143,7 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
         const b=document.createElement('div');b.textContent='TEST MODU: yerel, tek cihaz (arkadaş bağlantısı yok)';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#ffd54a;color:#000;font:11px system-ui;text-align:center;padding:2px;pointer-events:none';document.body.appendChild(b);
       }
       window.VDB=window.VDB||fs0;
+      if(window.firebase&&firebase.auth&&firebase.apps.length)await IST.giris(fs0);
       let uid='';try{uid=localStorage.getItem('mc_uid')||''}catch(e){}
       if(!uid){uid='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('mc_uid',uid)}catch(e){}}
       user={id:async()=>uid};db=fs0;
