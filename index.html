@@ -793,6 +793,25 @@ body:not(.g) #app #nm::placeholder{color:transparent!important}
 body:not(.g) #app #nm:placeholder-shown{background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27130%27%20height=%2742%27%20viewBox=%270%200%20130%2042%27%3E%3Cg%20font-family=%27Times%20New%20Roman,Times,serif%27%20font-weight=%27700%27%20fill=%27%235a3a12%27%20fill-opacity=%27.78%27%20text-anchor=%27middle%27%3E%3Ctext%20x=%2765%27%20y=%2718%27%20font-size=%2716%27%20letter-spacing=%273%27%3E%C4%B0S%C4%B0M%3C/text%3E%3Ctext%20x=%2765%27%20y=%2735%27%20font-size=%2713%27%20letter-spacing=%271.2%27%3EMAX%207%20HANE%3C/text%3E%3C/g%3E%3C/svg%3E") center/130px 42px no-repeat,linear-gradient(180deg,#fff2bd 0,#f8d771 22%,#e9ab3b 52%,#cb8721 54%,#f1c45c 100%)!important}
 </style>
 <h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 25.12.2026 15:11</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<style id="istcss">
+body:has(#ist) #ver{display:none!important}
+#prof div{color:#fff!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;text-transform:none!important}
+#ist,#ist *:not(button){color:#f4ead2!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;font-family:system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;box-sizing:border-box}
+#ist h2,#ist h3{max-width:460px;margin:20px auto 10px!important;font-size:20px!important;color:#ffd978!important}
+#ist section{max-width:460px;margin:0 auto 12px;padding:14px;border-radius:14px;background:#15405a;text-align:left}
+#ist header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#ist strong{font-size:18px}
+#ist em{font-style:normal;font-size:14px;color:#ffd978!important;white-space:nowrap}
+#ist .bar{height:6px;margin:8px 0 12px;border-radius:3px;background:#0d2c3d;overflow:hidden}
+#ist .bar i{display:block;height:100%;background:#e9b64d}
+#ist .izg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+#ist .izg b{display:block;font-size:22px}
+#ist .izg span,#ist small{display:block;font-size:12px;color:#a9c3d1!important}
+#ist small{margin-top:8px}
+#ist .tk{display:flex;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 10px;border-radius:8px;background:#0d2c3d;font-size:14px}
+#ist .kz{background:#5a4514}
+#ist .tk span{color:#ffd978!important;font-weight:700}
+</style>
 <script>window.VOICE_ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'turn:global.relay.metered.ca:80',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turn:global.relay.metered.ca:443',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'c4a28674dda293f6a631463a',credential:'rEKtDNio2/LnvaRt'}];</script>
 <script>
 /* ===== GİRİŞ + İSTATİSTİK ===== */
@@ -802,6 +821,7 @@ const x=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const kutu=()=>{let d=document.getElementById('ist');if(!d){d=document.createElement('div');d.id='ist';d.style.cssText='position:fixed;inset:0;z-index:1000;overflow:auto;background:#0d2c3d;color:#fff;font:15px system-ui;padding:16px;text-align:center';document.body.appendChild(d)}return d};
 const stil='display:block;margin:8px auto;padding:10px;width:260px;box-sizing:border-box;border-radius:10px;border:0;font:600 15px system-ui';
 let db,u;
+const yonetici=()=>!!u&&u.emailVerified&&u.email==='omer41blbl@gmail.com';
 const yaz=p=>p.catch(e=>console.warn('istatistik yazılamadı',e));
 function form(){return new Promise(bitti=>{
   const d=kutu(),a=firebase.auth();
@@ -834,27 +854,40 @@ async function giris(f){
     yaz(db.doc('ist_el/'+id).set({t:S.rvm.t,oda:ROOM,el:S.hand,p:S.players.map(p=>({id:p.id,ad:p.name,bot:p.bot?1:0})),w:S.rvm.w,puan:S.score,bitti:S.phase=='over'?1:0}));
   },2000);
 }
-/* yalnızca yöneticinin açılış ekranında görünen düğme */
+/* açılış ve lobide sol üstte profil menüsü */
 async function dugme(){
-  try{const a=await db.doc('ist_ayar/yonetici').get();if(!a.exists||a.data().uid!==u.uid)return}catch(e){return}
-  const yap=(yazi,yer,z)=>{const b=document.createElement('button');b.textContent=yazi;b.style.cssText='position:fixed;'+yer+';z-index:'+z+';padding:10px 14px;border-radius:10px;border:2px solid #7a5200;background:#ffd400;color:#000;font:700 14px system-ui';document.body.appendChild(b);return b};
-  const ac=yap('📊 İstatistikler','left:12px;top:calc(12px + env(safe-area-inset-top,0px))',999);
-  ac.id='ista';
-  ac.onclick=()=>{const k=yap('✕ Kapat','right:12px;top:calc(12px + env(safe-area-inset-top,0px))',1001);k.id='istk';k.onclick=()=>{const d=document.getElementById('ist');if(d)d.remove();k.remove()};sayfa();kutu().style.paddingTop='64px'};
-  setInterval(()=>{ac.style.display=!S||S.phase=='lobby'?'':'none'},500);
+  const ust='calc(12px + env(safe-area-inset-top,0px))';
+  const stl='display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:0;font:700 14px system-ui;background:#e9b64d;color:#1b1000';
+  const el=(tag,css,yazi,ana)=>{const e=document.createElement(tag);e.style.cssText=css;if(yazi)e.textContent=yazi;ana.appendChild(e);return e};
+  const kok=el('div','position:fixed;left:12px;top:'+ust+';z-index:999;font:14px system-ui;text-align:left','',document.body);kok.id='prof';
+  const p=el('button','width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #e9b64d;background:#15405a;color:#fff;font:700 18px system-ui;overflow:hidden',adi().charAt(0).toLocaleUpperCase('tr'),kok);
+  p.setAttribute('aria-label','Profil menüsü');
+  if(u.photoURL){const i=new Image();i.referrerPolicy='no-referrer';i.alt='';i.style.cssText='width:100%;height:100%;object-fit:cover';i.onload=()=>p.replaceChildren(i);i.src=u.photoURL}
+  const m=el('div','display:none;margin-top:8px;width:230px;padding:14px;border-radius:14px;background:#15405a;border:1px solid #e9b64d;box-shadow:0 8px 24px #0008;color:#fff;overflow-wrap:anywhere','',kok);
+  el('div','font-weight:700;font-size:16px;color:#fff',adi(),m);
+  el('div','font-size:12px;color:#a9c3d1',u.email||'',m);
+  p.onclick=()=>{m.style.display=m.style.display==='none'?'block':'none'};
+  document.addEventListener('pointerdown',e=>{if(!kok.contains(e.target))m.style.display='none'},true);
+  const yer=el('div','','',m);
+  el('button',stl,'Çıkış yap',m).onclick=async()=>{
+    try{await firebase.auth().signOut();try{localStorage.removeItem('mc_giris')}catch(e){}location.reload()}
+    catch(e){alert('Çıkış yapılamadı, tekrar deneyin.')}
+  };
+  setInterval(()=>{const gor=!S||S.phase=='lobby';kok.style.display=gor?'':'none';if(!gor)m.style.display='none'},500);
+  if(!yonetici())return;
+  el('button',stl,'📊 İstatistikler',yer).onclick=()=>{
+    m.style.display='none';
+    const k=el('button','position:fixed;right:12px;top:'+ust+';z-index:1001;padding:10px 14px;border-radius:10px;border:0;background:#e9b64d;color:#1b1000;font:700 14px system-ui','✕ Kapat',document.body);
+    k.onclick=()=>{const d=document.getElementById('ist');if(d)d.remove();k.remove()};
+    sayfa();kutu().style.paddingTop='64px';
+  };
 }
 /* istatistik sayfası: adres sonuna #istatistik */
 async function sayfa(){
   const d=kutu();d.textContent='Yükleniyor…';
   const bekle=()=>new Promise(()=>{});
   try{
-    const a=await db.doc('ist_ayar/yonetici').get();
-    if(!a.exists){
-      d.innerHTML=`<p>${x(u.email)}</p><button id="iz" style="${stil}">Yönetici ben olayım</button>`;
-      d.querySelector('#iz').onclick=()=>db.doc('ist_ayar/yonetici').set({uid:u.uid}).then(sayfa);
-      return bekle();
-    }
-    if(a.data().uid!==u.uid){d.textContent='Bu sayfa yalnızca yöneticiye açık.';return bekle()}
+    if(!yonetici()){d.textContent='Bu sayfa yalnızca yöneticiye açık.';return bekle()}
     const al=async n=>(await db.collection(n).get()).docs.map(k=>Object.assign({_:k.id},k.data()));
     const[g,o,e]=await Promise.all(['ist_giris','ist_oyuncu','ist_el'].map(al));
     const harita={};o.forEach(k=>harita[k._]=k);
@@ -865,9 +898,13 @@ async function sayfa(){
     e.sort((m,n)=>n.t-m.t).forEach(v=>v.p.forEach((p,i)=>{const r=kisi(p);if(!r)return;r.el++;if(i%2===v.w%2)r.kazanc++;if(i===v.w)r.bitiris++;
       if(v.bitti&&v.puan[i%2]<v.puan[1-i%2])r.oyun++}));
     const zaman=t=>t?new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
-    const tablo=(b,s)=>`<div style="overflow-x:auto"><table style="margin:auto;border-collapse:collapse" border="1" cellpadding="6"><tr>${b.map(c=>'<th>'+c+'</th>').join('')}</tr>${s.map(r=>'<tr>'+r.map(c=>'<td>'+x(c)+'</td>').join('')+'</tr>').join('')}</table></div>`;
-    d.innerHTML='<h3>Oyuncular</h3>'+tablo(['Oyuncu','Bugün giriş','Toplam giriş','El','Kazanılan el','Kendi bitirdiği','Kazanılan oyun','Son giriş'],Object.values(K).map(r=>[r.ad,r.bugun,r.giris,r.el,r.kazanc,r.bitiris,r.oyun,zaman(r.son)]))
-      +'<h3>Son eller</h3>'+tablo(['Zaman','Oda','El','Takım 1','Takım 2','Bitiren'],e.slice(0,100).map(v=>[zaman(v.t),v.oda,v.el,v.p[0].ad+' + '+v.p[2].ad,v.p[1].ad+' + '+v.p[3].ad,v.p[v.w].ad]));
+    const P=Object.values(K).sort((m,n)=>n.kazanc-m.kazanc||n.el-m.el||n.son-m.son);
+    const sayi=(n,ad)=>`<div><b>${x(n)}</b><span>${ad}</span></div>`;
+    const oyuncu=r=>{const y=r.el?Math.round(100*r.kazanc/r.el):0;return `<section><header><strong>${x(r.ad)}</strong><em>${r.el?'%'+y+' kazanma':'Henüz el yok'}</em></header><div class="bar"><i style="width:${y}%"></i></div><div class="izg">${sayi(r.el,'El')}${sayi(r.kazanc,'Kazanılan el')}${sayi(r.bitiris,'Kendi bitirdiği')}${sayi(r.oyun,'Kazanılan oyun')}${sayi(r.bugun,'Bugün giriş')}${sayi(r.giris,'Toplam giriş')}</div><small>Son giriş: ${zaman(r.son)}</small></section>`};
+    const takim=(v,t)=>`<div class="tk${v.w%2===t?' kz':''}">${x(v.p[t].ad)} + ${x(v.p[t+2].ad)}${v.w%2===t?'<span>Kazandı</span>':''}</div>`;
+    const el=v=>`<section><small>${zaman(v.t)}, oda ${x(v.oda)}, ${x(v.el)}. el</small>${takim(v,0)}${takim(v,1)}<small>Bitiren: ${x(v.p[v.w].ad)}</small></section>`;
+    d.innerHTML='<h3>Oyuncular</h3>'+(P.map(oyuncu).join('')||'<p>Henüz kayıtlı oyuncu yok.</p>')
+      +'<h3>Son eller</h3>'+(e.slice(0,100).map(el).join('')||'<p>Henüz biten el yok. Bir el bitince burada görünür.</p>');
   }catch(err){d.textContent='Kayıtlar okunamadı: '+(err.code||err.message)}
   return bekle();
 }
