@@ -792,7 +792,7 @@ body:not(.g) #app .card.rc>b{position:relative!important;left:auto!important;top
 body:not(.g) #app #nm::placeholder{color:transparent!important}
 body:not(.g) #app #nm:placeholder-shown{background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27130%27%20height=%2742%27%20viewBox=%270%200%20130%2042%27%3E%3Cg%20font-family=%27Times%20New%20Roman,Times,serif%27%20font-weight=%27700%27%20fill=%27%235a3a12%27%20fill-opacity=%27.78%27%20text-anchor=%27middle%27%3E%3Ctext%20x=%2765%27%20y=%2718%27%20font-size=%2716%27%20letter-spacing=%273%27%3E%C4%B0S%C4%B0M%3C/text%3E%3Ctext%20x=%2765%27%20y=%2735%27%20font-size=%2713%27%20letter-spacing=%271.2%27%3EMAX%207%20HANE%3C/text%3E%3C/g%3E%3C/svg%3E") center/130px 42px no-repeat,linear-gradient(180deg,#fff2bd 0,#f8d771 22%,#e9ab3b 52%,#cb8721 54%,#f1c45c 100%)!important}
 </style>
-<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 25.12.2026 16:53</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
+<h1>AKÇAT PLUS</h1><div id="app" class="mut">Yükleniyor…</div><div id="bgx"></div><div id="ver">Son güncelleme: 25.12.2026 19:55</div><div id="stg"></div><div id="sa" style="position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)"></div>
 <style id="istcss">
 #giris{min-height:calc(100dvh - 32px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:8dvh}
 body:has(#ist) #ver{display:none!important}
@@ -904,7 +904,10 @@ async function sayfa(){
     const oyuncu=r=>{const y=r.el?Math.round(100*r.kazanc/r.el):0;return `<section class="oy" role="button" tabindex="0" aria-expanded="false"><header><strong>${x(r.ad)}</strong><em>${r.el?'%'+y+' kazanma':'Henüz el yok'}</em></header><div class="bar"><i style="width:${y}%"></i></div><div class="izg">${sayi(r.el,'El')}${sayi(r.kazanc,'Kazanılan el')}${sayi(r.bitiris,'Kendi bitirdiği')}${sayi(r.oyun,'Kazanılan oyun')}${sayi(r.bugun,'Bugün giriş')}${sayi(r.giris,'Toplam giriş')}</div><small>Son giriş: ${zaman(r.son)}</small><small class="ac">Son elleri gör ▼</small></section><div hidden></div>`};
     const takim=(v,t)=>`<div class="tk${v.w%2===t?' kz':''}">${x(v.p[t].ad)} + ${x(v.p[t+2].ad)}${v.w%2===t?'<span>Kazandı</span>':''}</div>`;
     const el=v=>`<section><small>${zaman(v.t)}, oda ${x(v.oda)}, ${x(v.el)}. el</small>${takim(v,0)}${takim(v,1)}<small>Bitiren: ${x(v.p[v.w].ad)}</small></section>`;
-    d.innerHTML='<h3>Oyuncular</h3>'+(P.map(oyuncu).join('')||'<p>Henüz kayıtlı oyuncu yok.</p>');
+    /* farklı Google hesabı sayısı: her uid bir kez sayılır */
+    const uye=new Set([...g,...o].map(v=>v.uid).filter(Boolean)).size;
+    const uyeKart=`<div style="max-width:420px;margin:0 auto 16px;padding:16px;border-radius:14px;background:#15405a;border:2px solid #e9b64d"><div style="font-size:13px;color:#a9c3d1">👥 Üye olan toplam kullanıcı</div><div style="font-size:44px;font-weight:800;color:#ffd978;line-height:1.2">${uye.toLocaleString('tr-TR')}</div></div>`;
+    d.innerHTML=uyeKart+'<h3>Oyuncular</h3>'+(P.map(oyuncu).join('')||'<p>Henüz kayıtlı oyuncu yok.</p>');
     /* oyuncuya dokununca onun son elleri kartın altında açılır, tekrar dokununca kapanır */
     d.querySelectorAll('.oy').forEach((kart,i)=>{
       const liste=kart.nextElementSibling,cevir=()=>{
