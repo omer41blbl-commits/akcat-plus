@@ -2422,7 +2422,7 @@ function render(){
     const wn=S.score[0]==S.score[1]?-1:(S.score[0]<S.score[1]?0:1),fnl=over?'<div class="fnl gr cak"><small>'+(wn<0?'OYUN BİTTİ':'OYUN BİTTİ · KAZANAN')+'</small><span>'+(wn<0?'BERABERE':'★ '+esc(S.tn[wn]).toLocaleUpperCase('tr')+' ★')+'</span></div>':'';
     const dct=over?'':`<div class="dct gr">${dc}</div>`;
     const bw='';
-    if(rv)h+=reveal()+bw+fnl+fin2+dct+(over||!notes?'':`<div class="ov rvp gr">${notes}</div>`);
+    if(rv)h+=reveal()+bw+fnl+fin2+dct+(over||!notes?'':`<div class="ov rvp gr uyari">${notes}</div>`);
     else h+=`<div class="ov hz" style="left:370px;top:322px;width:540px;padding:20px 24px;pointer-events:none;background:linear-gradient(180deg,#0d3159,#06182e);border:3px solid #ffd54a;border-radius:16px;box-shadow:0 0 0 2px #000a,0 10px 28px #000b,inset 0 1px 0 #ffffff40;font-size:38px;font-weight:900;letter-spacing:5px;color:#ffd54a;text-shadow:0 3px 0 #000">OYUN HAZIRLANIYOR${notes?'<div style="font-size:18px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:none;margin-top:10px">'+notes+'</div>':''}</div>`+dct;
   }
   if(S.phase=='deal'&&seat>=0){
@@ -3099,4 +3099,40 @@ html body #sira .ic:not(.bmetin) td.rt svg{max-height:calc(var(--u)*46)}</style>
 
 <style>/* güncelleme tarihi yalnızca lobide */
 html body.g #ver,html body:not(:has(#ustsira)) #ver,html body:has(#ustsira):has(#benim,#rist,#nsl,#sira,#skg) #ver{display:none!important}
+</style>
+
+<style>
+/* el sonu uyarısı: logo ile banko butonunun arasında */
+html body #stg .ov.rvp.gr.uyari{left:824px!important;top:26px!important;right:auto!important;bottom:auto!important;width:250px!important;height:auto!important;min-height:0!important;margin:0!important;padding:5px 9px!important;box-sizing:border-box;transform:none!important}
+html body #stg .ov.rvp.gr.uyari .nt{font-size:14px!important;line-height:1.15!important}
+/* lobi düğmeleri biraz daha kısa */
+html body:not(.g):has(#ustsira) #app>button{height:calc(var(--u)*117)!important}
+html body:not(.g):has(#ustsira) #app>button#rb{height:calc(var(--u)*108)!important}
+html body:not(.g):has(#ustsira) #app #ustsira .sirbtn{height:calc(var(--u)*125)!important}
+html body:not(.g):has(#ustsira) #app #ustsira #rtbl{height:calc(var(--u)*125)}
+html body:not(.g):has(#ustsira) #app .card.rc input,html body:not(.g):has(#ustsira) #app .card.rc button{height:calc(var(--u)*98)!important}
+html body:not(.g):has(#ustsira) #app>button.istbtn,html body:not(.g):has(#ustsira) #app>button.nslbtn{height:calc(var(--u)*109)!important}
+/* rütbe adı kutudan taşmasın */
+#ustsira #rtbl{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html body:not(.g):has(#ustsira) #app #ustsira #rtbl .ad{min-width:0;white-space:normal!important;line-height:1.05!important}
+</style>
+<script>
+/* rütbe adını her telefonda kutuya sığacak boya getirir */
+(function(){
+  function sigdir(){
+    var k=document.querySelector('#ustsira #rtbl'),a=k&&k.querySelector('.ad');if(!a||!k.offsetHeight)return;
+    var h=k.querySelector('h3'),u=k.offsetHeight/125,b=32*u;
+    function yaz(){a.style.setProperty('font-size',b+'px','important')}
+    yaz();
+    while(b>6&&(a.scrollWidth>a.clientWidth+1||a.offsetHeight+(h?h.offsetHeight:0)>k.offsetHeight-20*u)){b-=.5;yaz()}
+  }
+  var bekle=0;function sonra(){if(!bekle)bekle=requestAnimationFrame(function(){bekle=0;sigdir()})}
+  new MutationObserver(sonra).observe(document.body,{childList:true,subtree:true});
+  addEventListener('resize',sonra);if(document.fonts)document.fonts.ready.then(sonra);sonra();
+})();
+</script>
+<style>/* odaya katıl tabelası biraz daha kısa */
+html body:not(.g):has(#ustsira) #app .card.rc{padding-top:calc(var(--u)*45)!important;padding-bottom:calc(var(--u)*33)!important}
+html body:not(.g):has(#ustsira) #app .card.rc .mut{margin-top:calc(var(--u)*19)!important}
+html body:not(.g):has(#ustsira) #app .card.rc .row{margin-top:calc(var(--u)*17)!important}
 </style>
