@@ -1040,7 +1040,7 @@ setInterval(async()=>{
   const rn=document.getElementById('rn');
   if(!rn||document.getElementById('rtbl')||!db||!u)return;
   const d=document.createElement('div');d.id='rtbl';d.innerHTML='<h3>RÜTBE</h3><div>Yükleniyor…</div>';
-  document.getElementById('app').prepend(d);
+  (document.getElementById('ustsira')||document.getElementById('app')).append(d);
   try{
     if(!rtOzet){const cids=await cihazlar(u.uid);let cid='';try{cid=localStorage.getItem('mc_uid')||''}catch(e){}
       if(cid&&!cids.includes(cid))cids.push(cid);
@@ -1070,7 +1070,7 @@ async function siralama(){
     ic.innerHTML='<div class="rliste">'+RUTBE.map((ad,i)=>`<div class="${i===benimNo?'ben':''}"><i>${sembol(i)}</i><span>${ad}</span></div>`).join('')+'</div><table><tr><th>Sıra</th><th>Oyuncu</th><th>Rütbe</th><th>Reyting</th></tr>'+L.map((o,i)=>{const no=rutbeNo(o.n);return `<tr class="${o.k===u.uid?'ben':''}"><td>${i+1}</td><td class="ad">${x(o.ad)}</td><td class="rt">${sembol(no)}<span>${RUTBE[no]}</span></td><td class="pn">${o.n}</td></tr>`}).join('')+'</table>';
   }catch(err){ic.textContent='Sıralama okunamadı: '+(err.code||err.message)}
 }
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sirbtn'))siralama()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sirbtn,#rtbl'))siralama()});
 async function benim(){
   if(document.getElementById('benim'))return;
   const d=document.createElement('div');d.id='benim';
@@ -2519,7 +2519,7 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
     if(!ROOM){try{ROOM=sessionStorage.getItem('mc_room')||''}catch(e){}}
     if(!ROOM){
       ROOM=await new Promise(res=>{
-        $('app').innerHTML=`<button class="p" id="rn">YENİ ODA AÇ<small style="display:block;font-size:14px;letter-spacing:1px;margin-top:0;line-height:1.1;opacity:.85">ARKADAŞINLA OYNA</small></button><button class="p" id="rb">BOTLARLA OYNA</button><button class="sirbtn">SIRALAMA</button><button class="istbtn">İSTATİSTİKLERİM</button><button class="nslbtn">NASIL OYNANIR?</button><div class="card rc"><b>ODAYA KATIL</b><div class="mut" style="margin-top:4px">MEVCUT BİR ODAYA KATILMAK İÇİN 2 HANELİ KODU YAZ</div><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="2" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" autocomplete="off"><button id="rj">KATIL</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div>`;
+        $('app').innerHTML=`<div id="ustsira"><button class="sirbtn">SIRALAMA<small>Görmek için tıkla</small></button></div><button class="p" id="rn">YENİ ODA AÇ<small style="display:block;font-size:14px;letter-spacing:1px;margin-top:0;line-height:1.1;opacity:.85">ARKADAŞINLA OYNA</small></button><button class="p" id="rb">BOTLARLA OYNA</button><div class="card rc"><b>ODAYA KATIL</b><div class="mut" style="margin-top:4px">MEVCUT BİR ODAYA KATILMAK İÇİN 2 HANELİ KODU YAZ</div><div class="row" style="margin-top:8px"><input id="rc" placeholder="ODA KODU" maxlength="2" inputmode="numeric" pattern="[0-9]*" oninput="this.value=this.value.replace(/[^0-9]/g,'')" autocomplete="off"><button id="rj">KATIL</button></div><div id="rm" class="mut" style="margin-top:6px"></div></div><button class="istbtn">İSTATİSTİKLERİM</button><button class="nslbtn">NASIL OYNANIR?</button>`;
         (async()=>{try{
           const c=localStorage.getItem('mc_son'),id=localStorage.getItem('mc_uid');if(!c||!id)return;
           const d=await db.doc('games/'+c).get(),g=d&&d.exists&&d.data(),m=$('rn');
@@ -2919,6 +2919,13 @@ body:has(#sira) #ver{display:none!important}
 #sira .rliste span{flex:1;display:flex;align-items:center;justify-content:center;font-size:7px;text-align:center;margin-top:1px}
 body:not(.g) #app :is(#rb,.sirbtn,.istbtn,.nslbtn){height:46px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important}
 body:has(#app .atl) :is(.sirbtn,.istbtn,.nslbtn){display:none!important}
+#ustsira .sirbtn small{display:block;font-size:7.6px;line-height:1.1;letter-spacing:0;white-space:nowrap;margin-top:1px}
+@media (max-width:380px){#ustsira .sirbtn small{font-size:6.6px}body:not(.g) #app #ustsira button.sirbtn{width:87px!important;padding:0 2px!important}}
+/* ana ekran üst satır: solda SIRALAMA, sağda rütbe tabelası */
+#ustsira{display:flex;align-items:stretch;justify-content:center;gap:10px;width:100%;margin:2px 0 20px}
+#ustsira #rtbl{cursor:pointer;margin:0!important;min-width:0;column-gap:9px;padding-left:9px;padding-right:9px}
+body:not(.g) #app #ustsira .sirbtn{flex:none;width:104px!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:52px!important;margin:0!important;padding:0 4px!important;font-size:15px!important;letter-spacing:0!important;align-self:stretch}
+@media (max-width:380px){#ustsira{gap:6px}#ustsira #rtbl{column-gap:6px;padding-left:6px;padding-right:6px;grid-template-columns:46px auto auto}#ustsira #rtbl .pu{padding-left:6px}body:not(.g) #app #ustsira .sirbtn{font-size:13px!important}}
 #app .atl{margin-top:120px;text-align:center}
 #app .atl #lro{display:block;width:70%;margin:28px auto 0;padding:14px 8px;font-size:19px}
 </style>
