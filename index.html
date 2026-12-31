@@ -1049,13 +1049,22 @@ setInterval(async()=>{
     d.innerHTML=`<h3>RÜTBE</h3><div class="ad">${RUTBE[no]}</div>${sembol(no)}<div class="pu">Reyting <b>${n}</b></div>`;
   }catch(e){d.remove();console.warn('rütbe tabelası',e)}
 },600);
+/* bilgi ekranı: rütbe aralıkları RUTBE listesinden üretilir */
+function puanBilgisi(){
+  return '<h3>REYTİNG NASIL HESAPLANIR?</h3><table><tr><th>Durum</th><th>Puan</th></tr>'+
+    [['Oyunu kazanmak (10 el, takımca)','+8'],['Oyunu kaybetmek','−4'],['Beraberlik','0'],['Eli kendin bitirmek','+1'],['Okey, çift, çift+okey veya tur ile bitirmek','+1 ek'],['Oyunu yarıda bırakmak veya atılmak','−4']].map(q=>'<tr><td>'+q[0]+'</td><td class="pn">'+q[1]+'</td></tr>').join('')+
+    '</table><p>Biri oyunu yarıda bırakırsa yalnızca bırakan mağlup sayılır.</p><h3>RÜTBELER</h3><p>Her 25 reytingde bir rütbe atlanır. Reyting düşerse rütbe de düşer.</p><table><tr><th>Rütbe</th><th>Reyting</th></tr>'+
+    RUTBE.map((ad,i)=>'<tr><td>'+ad+'</td><td class="pn">'+(i===0?'25’ten az':i===RUTBE.length-1?i*25+' ve üstü':i*25+' – '+(i*25+24))+'</td></tr>').join('')+'</table>';
+}
 /* sıralama: oynayan herkes (botlar hariç), rating puanına göre */
 async function siralama(){
   if(document.getElementById('sira'))return;
   const d=document.createElement('div');d.id='sira';
-  d.innerHTML='<div class="kutu"><h2>SIRALAMA</h2><div class="ic">Yükleniyor…</div><button class="kapat">Kapat</button></div>';
+  d.innerHTML='<div class="kutu"><h2>SIRALAMA</h2><div class="ic">Yükleniyor…</div><div class="ic bmetin" hidden>'+puanBilgisi()+'</div><button class="bilgi">Bilgi</button><button class="kapat">Kapat</button></div>';
   document.body.appendChild(d);
   d.querySelector('.kapat').onclick=()=>d.remove();
+  const bb=d.querySelector('.bilgi');
+  bb.onclick=()=>{const m=d.querySelector('.bmetin'),l=d.querySelector('.ic:not(.bmetin)'),ac=m.hidden;m.hidden=!ac;l.hidden=ac;bb.textContent=ac?'Sıralamaya dön':'Bilgi'};
   const ic=d.querySelector('.ic');
   if(!db||!u){ic.textContent='Sıralamayı görmek için Google ile giriş yapmalısın.';return}
   try{
@@ -2582,7 +2591,31 @@ document.addEventListener('beforeinput',e=>{const t=e.target;if(!isT(t)||fresh!=
 document.addEventListener('input',e=>{const t=e.target;if(!isT(t)||fresh!==t)return;fresh=null;if(!(e.inputType||'insertText').startsWith('insert'))return;const v=t.value,d=e.data;t.value=d?String(d).slice(0,7):v.slice(-1)});
 })();
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script>
+/* otomatik güncelleme */
+(function(){
+  var oyunda=function(){return document.body.classList.contains('g')};
+  if('serviceWorker' in navigator){
+    var eski=!!navigator.serviceWorker.controller,yenilendi=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(eski&&!yenilendi&&!oyunda()){yenilendi=true;location.reload()}});
+    addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){})});
+  }
+  var acik=Date.parse(document.lastModified),bakiliyor=false;
+  function bak(){
+    if(bakiliyor||document.hidden||oyunda())return;bakiliyor=true;
+    fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(y){
+      var yeni=Date.parse(y.headers.get('last-modified'));
+      if(y.ok&&yeni>acik+2000&&!oyunda()){
+        var denendi='';try{denendi=sessionStorage.getItem('mc_surum')}catch(e){return}
+        if(denendi!==String(yeni)){sessionStorage.setItem('mc_surum',String(yeni));location.reload()}
+      }
+    }).catch(function(){}).then(function(){bakiliyor=false});
+  }
+  addEventListener('load',bak);
+  document.addEventListener('visibilitychange',bak);
+  addEventListener('pageshow',bak);
+})();
+</script>
 <script>
 /* isim ve katkı yazısı motiflere basmasın: sığmazsa otomatik küçült */
 (function(){
@@ -2930,3 +2963,20 @@ body:not(.g) #app #ustsira .sirbtn{flex:none;width:104px!important;min-width:0!i
 #app .atl #lro{display:block;width:70%;margin:28px auto 0;padding:14px 8px;font-size:19px}
 </style>
 
+<style>/* düzeltme: tarih yazısı ve rütbe tabelası */
+#ver{position:static!important;display:block;text-align:right;margin:4px 12px calc(env(safe-area-inset-bottom,0px) + 10px)!important}
+body.g #ver{display:none}
+#ustsira{box-sizing:border-box;padding:0 2px}
+#ustsira #rtbl{flex:0 1 auto;max-width:100%!important;box-sizing:border-box;column-gap:6px;padding-left:8px;padding-right:8px;grid-template-columns:minmax(0,48px) minmax(0,auto) auto}
+#ustsira #rtbl .ad{font-size:clamp(12px,3.6vw,16px)!important}
+#ustsira #rtbl h3{letter-spacing:2px}
+#ustsira #rtbl svg{max-width:100%}
+#ustsira #rtbl .pu{padding-left:6px}
+</style><style>
+#sira .ic[hidden]{display:none!important}
+#sira .bilgi{flex:none;margin:10px auto 0;width:45%;padding:7px;font-size:15px}
+#sira .bilgi+.kapat{margin-top:10px}
+#sira .bmetin h3{margin:8px 0 6px;font-size:17px}
+#sira .bmetin p{margin:8px 4px;font-size:15px}
+#sira .bmetin td{font-size:15px}
+</style>
