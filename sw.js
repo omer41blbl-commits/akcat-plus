@@ -1,4 +1,4 @@
-/* AKÇAT PLUS: sayfa her açılışta internetten taze alınır; internet yoksa son kopya gösterilir */
+/* AKÇAT PLUS: sayfa telefondaki kopyadan hemen açılır, yenisi arkada indirilir */
 const KOPYA = 'akcat-sayfa';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -11,13 +11,11 @@ self.addEventListener('fetch', e => {
   const url = new URL(q.url);
   if (url.origin !== location.origin) return;
   const anahtar = url.origin + url.pathname;
-  e.respondWith((async () => {
-    try {
-      const y = await fetch(q.url, { cache: 'no-store', credentials: 'same-origin' });
-      if (y.ok) { const c = await caches.open(KOPYA); await c.put(anahtar, y.clone()); }
-      return y;
-    } catch (err) {
-      return (await caches.match(anahtar)) || Response.error();
-    }
-  })());
+  const taze = (async () => {
+    const y = await fetch(q.url, { cache: 'no-store', credentials: 'same-origin' });
+    if (y.ok && !y.redirected) { const c = await caches.open(KOPYA); await c.put(anahtar, y.clone()); }
+    return y;
+  })();
+  e.waitUntil(taze.catch(() => {}));
+  e.respondWith((async () => (await caches.match(anahtar)) || taze)());
 });

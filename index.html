@@ -2629,7 +2629,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!isT(t)||fresh!==t)ret
       var yeni=Date.parse(y.headers.get('last-modified'));
       if(y.ok&&yeni>acik+2000&&!oyunda()){
         var denendi='';try{denendi=sessionStorage.getItem('mc_surum')}catch(e){return}
-        if(denendi!==String(yeni)){sessionStorage.setItem('mc_surum',String(yeni));location.reload()}
+        if(denendi!==String(yeni)){sessionStorage.setItem('mc_surum',String(yeni));return fetch(location.pathname,{cache:'no-store'}).then(function(r){if(!r.ok||!window.caches)return;return caches.open('akcat-sayfa').then(function(c){return c.put(location.origin+location.pathname,r)})}).then(function(){if(!oyunda())location.reload()})}
       }
     }).catch(function(){}).then(function(){bakiliyor=false});
   }
