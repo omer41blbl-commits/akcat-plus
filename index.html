@@ -1643,6 +1643,8 @@ function okeyPesinde(s){
   return !bitik.length||bitik.some(r=>okOuts(h,r)>0);
 }
 const bitikEl=h=>win(h)||winPairs(h);
+/* t alınınca okey atarak bitilebiliyor mu (elde okey yoksa hayır) */
+const okeyAtar=(h,t)=>{const y=h.concat([t]);return h.some(isJ)&&y.some((u,k)=>isJ(u)&&bitikEl(y.filter((_,i)=>i!=k)))};
 const esDonuyor=s=>{const e=(s+2)%4;return botEs(s)&&okeyPesinde(e)&&bitikEl(S.hands[e])};
 const hazirEl=h=>h.some((_,i)=>lfv(h.filter((_,x)=>x!=i))<=1);
 const yabani=t=>isJ(t)||isG(t);
@@ -1767,7 +1769,7 @@ function aiMove(s,w){
     let al=false;
     if(top){
       if(isJ(top))al=true;
-      else if(bitikEl(h)&&(don||(botEs(s)&&okeyPesinde(s))))al=false; /* dönerken bitik el bozulmaz */
+      else if(bitikEl(h)&&(don||(botEs(s)&&okeyPesinde(s))))al=okeyAtar(h,top)&&!!w&&!tut&&!(insanEs&&window.CHAT&&CHAT.waits(es)); /* dönerken bitik el bozulmaz; yandaki taşla okey atılabiliyorsa alır */
       else al=cift?(yabani(top)||dogalCift(h.concat([top]))>dogalCift(h)):sideOk(h,top);
     }
     if(al){pv.pop();h.push(top);took=top;S.dr={i:top.i,v:'s'};S.stage='discard';kayit('alinan',s,top)}
