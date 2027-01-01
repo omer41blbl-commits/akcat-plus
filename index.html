@@ -2200,7 +2200,9 @@ function act(a,v){
   else if(a=='newroom'){try{localStorage.removeItem('mc_room');sessionStorage.removeItem('mc_room');sessionStorage.setItem('mc_atla','1')}catch(e){}location.hash='';location.reload()}
   else if(a=='newgok'){
     menu=0;if(S)delete S.dur
-    if(S&&seat>=0){const h=seat==hs();S.players.sort((x,y)=>(x.bot?1:0)-(y.bot?1:0));if(h&&S.players.length==4)startGame();else{S.phase='lobby';S.last='';save()}}
+    if(S&&seat>=0){
+      if(S.phase!='lobby'&&S.phase!='over'&&window.istTerk)window.istTerk(ROOM,{t:Date.now(),oda:ROOM,el:S.hand,p:S.players.map((q,j)=>j==seat?{id:me,ad:q.name,bot:0}:{id:q.id,ad:q.name,bot:q.bot?1:0}),w:(seat+1)%4,puan:null,tn:S.tn,bitti:0,terk:2});
+      const h=seat==hs();S.players.sort((x,y)=>(x.bot?1:0)-(y.bot?1:0));if(h&&S.players.length==4)startGame();else{S.phase='lobby';S.last='';save()}}
     render();
   }
   else if(a=='leaveok'){window.ayrildi=1;window.cikiliyor=1;menu=0;
@@ -2511,7 +2513,7 @@ function render(){
   if(menu){
     const inP=seat>=0;let bd;
     if(menu==1)bd=`<button class="p" data-a="menux">Devam et</button><button data-a="snd">Ses: ${snd?'Açık':'Kapalı'}</button>${inP?'<button data-a="newg">Yeni oyun</button>':''}<button class="d" data-a="${S.phase=='over'||S.phase=='lobby'?'leaveok':'leave'}">Oyundan çık ve<br>Lobiye dön</button>`;
-    else if(menu==2)bd=`<div class="mt">Yeni oyun</div><div class="nt">Mevcut oyun biter ve puanlar sıfırlanır. Masadaki herkes için geçerlidir.</div><button class="d" data-a="newgok">Evet, yeni oyun</button><button data-a="menu">Vazgeç</button>`;
+    else if(menu==2)bd=`<div class="mt">Yeni oyun</div><div class="nt">${inP&&S.phase!='lobby'&&S.phase!='over'?'Oyun bitmeden yeni oyun başlatırsanız reyting puanınızdan -4 puan düşer. Mevcut oyun biter ve puanlar sıfırlanır.'+(tekMi()?'':' Masadaki herkes için geçerlidir.')+' Yine de yeni oyun başlatmak istiyor musunuz?':'Mevcut oyun biter ve puanlar sıfırlanır. Masadaki herkes için geçerlidir.'}</div><button class="d" data-a="newgok">Evet, yeni oyun</button><button data-a="menu">Vazgeç</button>`;
     else bd=`<div class="mt">Oyundan çık</div><div class="nt">${inP?(S.phase!='lobby'&&S.phase!='over'?'Oyun bitmeden oyunu terk ederseniz reyting puanınızdan -4 puan düşer ve yerinize bot geçer, masaya tekrar dönemezsiniz. Yine de çıkmak istiyor musunuz?':'Yerine bot geçer, oyun diğerleri için devam eder.'):'Oyun ekranından çıkarsın.'}</div><button class="d" data-a="leaveok">Evet, çık</button><button data-a="menu">Vazgeç</button>`;
     h+=`<div class="mdim" ${S.dur?'':'data-a="menux"'}></div><div class="mnu">${bd}</div>`;
   }
@@ -2673,8 +2675,8 @@ document.addEventListener('pointercancel',()=>{if(drag&&drag.on){ghost&&ghost.re
     window.yeniOda=0;
     ref.onSnapshot(s=>{S=s.exists?JSON.parse(JSON.stringify(s.data())):null;if(S)nrm();if(S&&(!S.tn||!S.score))Object.assign(S,{tn:['A Takımı','B Takımı'],score:[0,0],phase:'lobby',players:S.players||[]});
       /* devam: tek gerçek oyuncunun süresi baştan başlar */
-      if(window.devam&&S){window.devam=0;const i=S.players.findIndex(p=>p.eski&&p.eski.id==me);if(i>=0){S.players[i]={id:me,name:S.players[i].eski.name};if(S.afk)S.afk[me]=0;away=0}if(S.phase=='play'&&S.players[S.turn].id==me){S.deadline=Date.now()+TM;save()}else if(i>=0)save()}
-      if(!window.ilkBakildi){window.ilkBakildi=1;if(!window.yeniOyun)duraklat()}
+      if(window.devam&&S){window.devam=0;window.devamla=1;const i=S.players.findIndex(p=>p.eski&&p.eski.id==me);if(i>=0){S.players[i]={id:me,name:S.players[i].eski.name};if(S.afk)S.afk[me]=0;away=0}if(S.phase=='play'&&S.players[S.turn].id==me){S.deadline=Date.now()+TM;save()}else if(i>=0)save()}
+      if(!window.ilkBakildi){window.ilkBakildi=1;if(window.devamla){menu=0;devamEt()}else if(!window.yeniOyun)duraklat()}
       render();window.hazirOyun=1;
       /* Google ile giren, lobide boş yer varsa kendiliğinden masaya oturur */
       if(!window.ayrildi&&IST.ad()&&(!S||(S.phase=='lobby'&&S.players.length<4&&!S.players.some(p=>p.id==me))))act('join')},e=>{$('app').textContent='Bağlantı hatası.';window.hazirOyun=1});
