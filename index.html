@@ -924,7 +924,7 @@ async function giris(f){
     if(!S||!S.gid||!S.rvm||!(S.rvm.w>=0)||(S.phase!='deal'&&S.phase!='over'))return;
     const id=ROOM+'_'+S.gid,h=(S.hist||[]).slice(-1)[0];
     if(id===elId||!h)return;elId=id;
-    yaz(db.doc('ist_el/'+id).set({t:S.rvm.t,oda:ROOM,el:S.hand,p:S.players.map(p=>({id:p.id,ad:p.name,bot:p.bot?1:0})),w:S.rvm.w,puan:S.score,tn:S.tn,bitti:S.phase=='over'?1:0,h:JSON.stringify(h),z:istSon()}));
+    yaz(db.doc('ist_el/'+id).set({t:S.rvm.t,oda:ROOM,el:S.hand,p:S.players.map(p=>({id:p.id,ad:p.name,bot:p.bot?1:0})),w:S.rvm.w,puan:S.score,tk:S.tk||null,tn:S.tn,bitti:S.phase=='over'?1:0,h:JSON.stringify(h),z:istSon()}));
   },2000);
 }
 /* açılış ve lobide sol üstte profil menüsü */
@@ -963,7 +963,7 @@ function ozet(kayitlar,esle){
     /* yarım bırakılan oyun: yalnızca bırakan için mağlubiyet, el sayılmaz */
     if(v.terk){if(i===(v.w+3)%4){r.oyun++;r.kaybedilen++}return}
     r.el++;if(i%2===v.w%2)r.elKazanc++;if(i===v.w){r.bitiris++;r.bp+=(BITIS_PUAN[v.y]||1)+(v.b||0)} /* bitiş türü puanı + banko (1) ya da çift banko (2) */
-    if(v.bitti&&v.puan){r.oyun++;const b=v.puan[i%2],o=v.puan[1-i%2];if(b<o)r.kazanilan++;else if(b>o)r.kaybedilen++}
+    if(v.bitti&&v.puan){r.oyun++;const b=v.puan[i%2],o=v.puan[1-i%2];if(b<o)r.kazanilan++;else if(b>o)r.kaybedilen++;r.bp+=katkiPuani((v.tk||[])[i])}
   });
   return r;
 }
@@ -975,7 +975,7 @@ async function kayitlar(){
   let c=null;try{c=JSON.parse(localStorage.getItem('mc_istat4'))}catch(e){}
   if(!c)c={son:0,k:{}};
   const col=db.collection('ist_el'),yeni=await docs(c.son?col.where('t','>',c.son-172800000):col);
-  yeni.forEach(v=>{c.son=Math.max(c.son,v.t||0);c.k[v._]={p:(v.p||[]).map(p=>({id:p.id,ad:p.ad,bot:p.bot})),w:v.w,puan:v.puan,bitti:v.bitti,terk:v.terk||0,y:bitisTuru(v),b:bankoSayisi(v)}});
+  yeni.forEach(v=>{c.son=Math.max(c.son,v.t||0);c.k[v._]={p:(v.p||[]).map(p=>({id:p.id,ad:p.ad,bot:p.bot})),w:v.w,puan:v.puan,bitti:v.bitti,terk:v.terk||0,y:bitisTuru(v),b:bankoSayisi(v),tk:v.tk||null}});
   try{localStorage.setItem('mc_istat4',JSON.stringify(c));localStorage.removeItem('mc_istat3');localStorage.removeItem('mc_istat_'+u.uid)}catch(e){}
   return Object.values(c.k);
 }
@@ -988,6 +988,8 @@ const tablo=r=>{
 };
 /* puan (üst sınır yok): galibiyet +8, mağlubiyet -4; kendi bitirdiği el düz +1, okey +2, çift +2, çift+okey +4, tur +10; bankoda +1, çift bankoda +2 daha. Her 20 puanda bir rütbe */
 const BITIS_PUAN={n:1,o:2,c:2,co:4,t:10};
+/* oyun sonu katkı primi: 3000 üzeri +2, 5000 üzeri +3 */
+const katkiPuani=k=>k>5000?3:k>3000?2:0;
 const reyting=r=>8*r.kazanilan-4*r.kaybedilen+r.bp;
 const RUTBE=['Onbaşı','Çavuş','Uzman Onbaşı','Uzman Çavuş','Astsubay Çavuş','Astsubay Kıdemli Çavuş','Astsubay Üstçavuş','Astsubay Kıdemli Üstçavuş','Astsubay Başçavuş','Astsubay Kıdemli Başçavuş','Asteğmen','Teğmen','Üsteğmen','Yüzbaşı','Binbaşı','Yarbay','Albay','Tuğgeneral','Tümgeneral','Korgeneral','Orgeneral','Genelkurmay Başkanı','Mareşal'];
 const rutbeNo=n=>Math.max(0,Math.min(RUTBE.length-1,Math.floor(n/20)));
@@ -1078,6 +1080,7 @@ function puanBilgisi(){
     [['Oyunu kazanmak (10 el, takımca)','+8'],['Oyunu kaybetmek','−4'],['Beraberlik','0'],['Oyunu yarıda bırakmak veya atılmak','−4']].map(q=>'<tr><td>'+q[0]+'</td><td class="pn">'+q[1]+'</td></tr>').join('')+
     '</table><h3>ELİ KENDİN BİTİRİRSEN</h3><table><tr><th>Bitiş</th><th>Bankosuz</th><th>Banko</th><th>Çift banko</th></tr>'+
     [['Düz','n'],['Okey atarak','o'],['Çifte giderek','c'],['Çift + okey','co'],['Tur attırarak','t']].map(q=>'<tr><td>'+q[0]+'</td>'+[0,1,2].map(k=>'<td class="pn">+'+(BITIS_PUAN[q[1]]+k)+'</td>').join('')+'</tr>').join('')+
+'</table><h3>OYUN SONU KATKI PRİMİ</h3><table><tr><th>Katkı</th><th>Puan</th></tr><tr><td>3000 üzeri</td><td class="pn">+2</td></tr><tr><td>5000 üzeri</td><td class="pn">+3</td></tr>'+
 '</table><h3>RÜTBELER</h3><table><tr><th>Rütbe</th><th>Reyting</th></tr>'+
     RUTBE.map((ad,i)=>'<tr><td class="rsekil"><div><i>'+sembol(i,true)+'</i><span>'+ad+'</span></div></td><td class="pn">'+(i===0?'20’den az':i===RUTBE.length-1?i*20+' ve üstü':i*20+' – '+(i*20+19))+'</td></tr>').join('')+'</table>';
 }
@@ -3025,7 +3028,7 @@ document.addEventListener('click',e=>{
   const eski=document.getElementById('nsl');if(eski)eski.remove();
   if(!t.classList.contains('nslbtn'))return;
   const d=document.createElement('div');d.id='nsl';
-  d.innerHTML='<div class="kutu"><h2>NASIL OYNANIR?</h2><div class="ic">'+metin+'</div><button class="kapat">Kapat</button></div>';
+  d.innerHTML='<div class="kutu"><h2>NASIL OYNANIR?</h2><div class="ic">'+metin+'<h3>Katkı puanı primi (reyting)</h3><p>Oyun bittiğinde, kazansan da kaybetsen de katkına göre reytingine ek puan alırsın:</p><ul><li>Katkı <b>3000 üzeri</b>: <b>+2</b> puan</li><li>Katkı <b>5000 üzeri</b>: <b>+3</b> puan</li></ul><p>Oyunu yarıda bırakan veya atılan oyuncu bu primi alamaz.</p></div><button class="kapat">Kapat</button></div>';
   document.body.appendChild(d);
 },true);
 })();
