@@ -902,7 +902,9 @@ function form(){return new Promise(bitti=>{
   const hata=e=>{const c=e.code||'';q('im').textContent=c.includes('popup')||c.includes('not-supported')?'Google penceresi açılamadı. Linki Chrome veya Safari’de açın.':'Giriş yapılamadı: '+c;};
   q('ig').onclick=()=>a.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>bitti(r.user),hata);
 })}
-const adi=()=>u.displayName||(u.email||'?').split('@')[0];
+/* yalnızca bu hesaba özel ad değişikliği */
+const ozelAd=n=>String(n).trim().toLocaleUpperCase('tr').replace(/İ/g,'I').replace(/\s+/g,' ')==='KIM BU BEY'?'KELLECİ HAKAN':n;
+const adi=()=>ozelAd(u.displayName||(u.email||'?').split('@')[0]);
 async function giris(f){
   db=f;
   u=await new Promise(r=>{const o=firebase.auth().onAuthStateChanged(k=>{setTimeout(()=>o());r(k)})});
@@ -1100,11 +1102,11 @@ async function siralama(){
     try{(await docs(db.collection('ist_oyuncu'))).forEach(k=>hesap[k._]=k)}catch(e){console.warn('oyuncu listesi okunamadı',e)}
     let cid='';try{cid=localStorage.getItem('mc_uid')||''}catch(e){}
     const anahtar=id=>id===cid?u.uid:hesap[id]?hesap[id].uid:id,K={};
-    kayit.forEach(v=>(v.p||[]).forEach(q=>{if(!q.bot)K[anahtar(q.id)]=(hesap[q.id]&&hesap[q.id].ad)||q.ad}));
+    kayit.forEach(v=>(v.p||[]).forEach(q=>{if(!q.bot)K[anahtar(q.id)]=ozelAd((hesap[q.id]&&hesap[q.id].ad)||q.ad)}));
     const L=Object.keys(K).map(k=>{const r=ozet(kayit,q=>!q.bot&&anahtar(q.id)===k);return {k,ad:K[k],n:reyting(r),w:r.kazanilan}}).sort((a,b)=>b.n-a.n||b.w-a.w||a.ad.localeCompare(b.ad,'tr'));
     if(!L.length){ic.textContent='Henüz kayıtlı oyun yok.';return}
     const benimki=L.find(o=>o.k===u.uid),benimNo=benimki?rutbeNo(benimki.n):-1;
-    ic.innerHTML='<div class="rliste">'+RUTBE.map((ad,i)=>`<div class="${i===benimNo?'ben':''}"><i>${sembol(i)}</i><span>${ad}</span></div>`).join('')+'</div><table><tr><th>Sıra</th><th>Oyuncu</th><th>Rütbe</th><th>Reyting</th></tr>'+L.map((o,i)=>{const no=rutbeNo(o.n);return `<tr class="${o.k===u.uid?'ben':''}"><td>${i+1}</td><td class="ad">${x(o.ad)}</td><td class="rt">${sembol(no)}<span>${RUTBE[no]}</span></td><td class="pn">${o.n}</td></tr>`}).join('')+'</table>';
+    ic.innerHTML='<div class="rliste">'+RUTBE.map((ad,i)=>`<div class="${i===benimNo?'ben':''}"><i>${sembol(i)}</i><span>${ad}</span></div>`).join('')+'</div><table><tr><th>Sıra</th><th>Oyuncu</th><th>Rütbe</th><th>Reyting</th></tr>'+L.map((o,i)=>{const no=rutbeNo(o.n);return `<tr class="${o.k===u.uid?'ben':''}"><td>${i+1}</td><td class="ad${o.ad==='KELLECİ HAKAN'?' kh':''}">${x(o.ad)}</td><td class="rt">${sembol(no)}<span>${RUTBE[no]}</span></td><td class="pn">${o.n}</td></tr>`}).join('')+'</table>';
   }catch(err){ic.textContent='Sıralama okunamadı: '+(err.code||err.message)}
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sirbtn,#rtbl'))siralama()});
@@ -1711,6 +1713,7 @@ function cifteOnay(s){
 }
 /* insan eşe okey bildirimi: tek okeyde beklemez (cevapsız biter), çift okeyde cevap bekler (cevapsız döner) */
 function okeyBildir(s){
+  if(esTur(s))return;
   const e=(s+2)%4;
   if(!window.CHAT||!S.players[s].bot||S.players[e].bot)return;
   const n=Math.min(2,S.hands[s].filter(isJ).length);
@@ -1940,6 +1943,14 @@ addEventListener('pagehide',()=>duraklat());
 addEventListener('blur',()=>duraklat());
 function secs(){return Math.max(0,Math.ceil((S.deadline-simdi())/1000))}
 function dealNow(){if(S.phase!='deal'||S.dur)return;newGame();save()}
+/* el arası "GEÇ": masadaki tüm gerçek oyuncular basınca beklemeden dağıtılır; S.dd o molanın kimliği */
+const gecti=i=>!!(S.gec&&S.gec[i]===S.dd);
+const hepsiGecti=()=>S.players.every((p,i)=>p.bot||gecti(i));
+function gecBtn(){
+  if(seat<0)return'';
+  const g=S.players.map((p,i)=>i).filter(i=>!S.players[i].bot),n=g.filter(gecti).length;
+  return `<button class="gecb" data-a="gec" ${gecti(seat)?'disabled':''}>${gecti(seat)?'BEKLENİYOR '+n+'/'+g.length:'GEÇ'+(n?' '+n+'/'+g.length:'')}</button>`;
+}
 function dcTxt(){const r=Math.max(0,Math.ceil((S.dd-simdi())/1000));return r>0?(S.redo?'El yeniden oynanacak':S.hand==0?'İlk el':'Sonraki el')+': '+r+' sn':'El dağıtılıyor…'}
 setInterval(()=>{
   if(!S||!S.players||S.dur)return;
@@ -1949,7 +1960,7 @@ setInterval(()=>{
     const rem=S.dd-Date.now(),tot=S.hand==0?5000:20000;
     document.querySelectorAll('.dcs').forEach(e=>e.textContent=dcTxt());
     document.querySelectorAll('.dcb i').forEach(e=>e.style.width=Math.max(0,rem/tot*100)+'%');
-    if((host&&rem<=0)||(seat==S.dealer&&rem<=-3000)||(seat>=0&&rem<=-6000-seat*1500))dealNow();
+    if((host&&(rem<=0||hepsiGecti()))||(seat==S.dealer&&rem<=-3000)||(seat>=0&&rem<=-6000-seat*1500))dealNow();
   }
   if(S.phase=='deal'&&host)[0,1].forEach(t=>{const r=S.breq[t];if(r!=null&&S.players[(r+2)%4].bot&&!S.used[t]){S.pend=S.pend||[0,0];S.pend[t]=1;S.used[t]=1;S.breq[t]=null;S.bsel=S.bsel||[0,0];S.bsel[t]=1;save()}});
   if(S.phase!='play')return;
@@ -2241,6 +2252,15 @@ function act(a,v){
   else if(a=='swap'){if(seat==0&&S.phase=='lobby'){const i=+v,t=S.players[i];S.players[i]=S.players[2];S.players[2]=t;save()}}
   else if(a=='tn'){const e=$('tn'+v);if(e&&seat==0){S.tn[+v]=(e.value.trim()||S.tn[+v]).toLocaleUpperCase('tr').slice(0,16);save()}}
   else if(a=='start'){if(seat==0&&S.players.length==4){[0,1].forEach(t=>{const e=$('tn'+t);if(e&&e.value.trim())S.tn[t]=e.value.trim().toLocaleUpperCase('tr').slice(0,16)});startGame()}}
+  else if(a=='gec'){
+    if(S&&S.phase=='deal'&&seat>=0&&!gecti(seat)){
+      S.gec=Object.assign({},S.gec,{[seat]:S.dd});
+      /* yalnızca kendi alanını yazar: aynı anda basanlar birbirini silmesin */
+      if(ref.update)ref.update({['gec.'+seat]:S.dd}).catch(e=>console.error(e));else save();
+      if(hostId()==me&&hepsiGecti())dealNow();
+      render();
+    }
+  }
   else if(a=='deal'){if(S.phase=='deal'&&seat==S.dealer)dealNow()}
   else if(S.phase=='deal'&&seat>=0&&(a=='bk'||a=='bkok'||a=='bkno')){
     const t=seat%2;
@@ -2527,7 +2547,7 @@ function render(){
     const dc=over?'':'<div class="dcs">'+dcTxt()+'</div><div class="dcb"><i style="width:'+Math.max(0,(S.dd-simdi())/(S.hand==0?5000:20000)*100)+'%"></i></div>';
     const fin2=S.redo&&S.phase=='deal'?'<div class="fnl gr"><small>KAZANAN YOK</small><span>EL BERABERE</span></div>':'';
     const wn=S.score[0]==S.score[1]?-1:(S.score[0]<S.score[1]?0:1),fnl=over?'<div class="fnl gr cak"><small>'+(wn<0?'OYUN BİTTİ':'OYUN BİTTİ · KAZANAN')+'</small><span>'+(wn<0?'BERABERE':'★ '+esc(S.tn[wn]).toLocaleUpperCase('tr')+' ★')+'</span></div>':'';
-    const dct=over?'':`<div class="dct gr">${dc}</div>`;
+    const dct=over?'':`<div class="dct gr">${dc}${gecBtn()}</div>`;
     const bw='';
     if(rv)h+=reveal()+bw+fnl+fin2+dct+(over||!notes?'':`<div class="ov rvp gr uyari">${notes}</div>`);
     else h+=`<div class="ov hz" style="left:370px;top:322px;width:540px;padding:20px 24px;pointer-events:none;background:linear-gradient(180deg,#0d3159,#06182e);border:3px solid #ffd54a;border-radius:16px;box-shadow:0 0 0 2px #000a,0 10px 28px #000b,inset 0 1px 0 #ffffff40;font-size:38px;font-weight:900;letter-spacing:5px;color:#ffd54a;text-shadow:0 3px 0 #000">OYUN HAZIRLANIYOR${notes?'<div style="font-size:18px;font-weight:600;letter-spacing:0;color:#fff;text-shadow:none;margin-top:10px">'+notes+'</div>':''}</div>`+dct;
@@ -3394,3 +3414,9 @@ html body:not(.g):has(#app#app#app>.bt2) #app#app#app#app .bt2 .kd::before{backg
 html body #sira#sira .rliste>div:nth-child(n+18):nth-child(-n+20) span{font-size:calc(var(--u)*15)!important;letter-spacing:-.3px!important}
 html body #sira#sira .rliste>div:nth-last-child(2) span{font-size:calc(var(--u)*14)!important;letter-spacing:-.4px!important}
 </style>
+<style>/* el arası GEÇ düğmesi: sayacın solunda */
+#stg .dct .dcs{padding-right:0}
+#stg#stg .dct .gecb{position:absolute!important;right:100%;top:-6px;margin-right:14px;width:auto;min-width:110px;height:48px;padding:0 18px;border:2px solid #fff3c0;border-radius:12px;background:linear-gradient(#ffe99b,#d9a73a);color:#3a2400;font:800 20px "Times New Roman",serif;white-space:nowrap;pointer-events:auto;box-shadow:0 4px 10px #000a}
+#stg#stg .dct .gecb:disabled{opacity:.75}
+</style>
+<style>html body #sira#sira td.ad.kh{white-space:normal!important;overflow:visible!important;line-height:1.15}</style>
