@@ -1106,7 +1106,7 @@ async function siralama(){
     const L=Object.keys(K).map(k=>{const r=ozet(kayit,q=>!q.bot&&anahtar(q.id)===k);return {k,ad:K[k],n:reyting(r),w:r.kazanilan}}).sort((a,b)=>b.n-a.n||b.w-a.w||a.ad.localeCompare(b.ad,'tr'));
     if(!L.length){ic.textContent='Henüz kayıtlı oyun yok.';return}
     const benimki=L.find(o=>o.k===u.uid),benimNo=benimki?rutbeNo(benimki.n):-1;
-    ic.innerHTML='<div class="rliste">'+RUTBE.map((ad,i)=>`<div class="${i===benimNo?'ben':''}"><i>${sembol(i)}</i><span>${ad}</span></div>`).join('')+'</div><table><tr><th>Sıra</th><th>Oyuncu</th><th>Rütbe</th><th>Reyting</th></tr>'+L.map((o,i)=>{const no=rutbeNo(o.n);return `<tr class="${o.k===u.uid?'ben':''}"><td>${i+1}</td><td class="ad${o.ad==='KELLECİ HAKAN'?' kh':''}">${x(o.ad)}</td><td class="rt">${sembol(no)}<span>${RUTBE[no]}</span></td><td class="pn">${o.n}</td></tr>`}).join('')+'</table>';
+    ic.innerHTML='<div class="rliste">'+RUTBE.map((ad,i)=>`<div class="${i===benimNo?'ben':''}"><i>${sembol(i)}</i><span>${ad}</span></div>`).join('')+'</div><table><tr><th>Sıra</th><th>Oyuncu</th><th>Rütbe</th><th>Reyting</th></tr>'+L.map((o,i)=>{const no=rutbeNo(o.n);return `<tr class="${o.k===u.uid?'ben':''}"><td>${i+1}</td><td class="ad kh">${(w=>(w.length>1?[w.slice(0,-1).join(' '),w[w.length-1]]:w).map(x).join('<br>'))(String(o.ad).trim().split(/\s+/))}</td><td class="rt">${sembol(no)}<span>${RUTBE[no]}</span></td><td class="pn">${o.n}</td></tr>`}).join('')+'</table>';
   }catch(err){ic.textContent='Sıralama okunamadı: '+(err.code||err.message)}
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.sirbtn,#rtbl'))siralama()});
@@ -3420,3 +3420,4 @@ html body #sira#sira .rliste>div:nth-last-child(2) span{font-size:calc(var(--u)*
 #stg#stg .dct .gecb:disabled{opacity:.75}
 </style>
 <style>html body #sira#sira td.ad.kh{white-space:normal!important;overflow:visible!important;line-height:1.15}</style>
+<style>html body #sira#sira td.ad.kh{text-align:center!important;overflow-wrap:anywhere;font-size:calc(var(--u)*24)!important}</style>
