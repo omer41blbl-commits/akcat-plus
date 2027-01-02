@@ -1736,6 +1736,14 @@ function okeyBekle(s){
   return true;
 }
 /* insan eş "Okey var mı" diye sorunca bot sırasını beklemeden cevaplar (yalnızca oda sahibinin cihazı) */
+/* insan eş tur attırdıysa bot "Bit" denmeden bitmez; tur'dan sonraki son emir kayda yazılır (mesaj eskise de unutulmaz) */
+const TUR_MESAJ='Tur atmanı bekleyeceğim, eğer atamazsan “Bit” yazman yeterli. Elimde az sayı kalacak şekilde bekliyorum';
+const esTur=s=>!!(S.tur&&S.players[s]&&S.players[s].bot&&S.tur.s==(s+2)%4&&!S.players[S.tur.s].bot);
+function turEmri(s){
+  if(!window.CHAT)return;
+  const c=CHAT.turK(S.tur.s);
+  if(c&&c.t>=(S.tur.z||0)&&c.t>(S.tur.et||0)){S.tur.et=c.t;S.tur.bit=c.k==='BİT'?1:0;save()}
+}
 const SOZ={'DÖNÜYORUM':'elimde en az sayı kalacak şekilde seni bekliyorum','TUT':'gerekirse elimi bozacağım','BİTME':'elimde en az sayı kalacak şekilde seni bekliyorum','DÖN':'dönmeye devam edeceğim son taşa kadar'};
 function okeyCevap(){
   if(!window.CHAT||!S.hands||hostId()!=me)return;
@@ -1743,6 +1751,7 @@ function okeyCevap(){
     const e=(s+2)%4;
     if(!S.players[s]||!S.players[s].bot||!S.players[e]||S.players[e].bot)continue;
     okeyBildir(s);
+    if(S.phase=='play'&&esTur(s)){if(!S.tur.msj){S.tur.msj=1;CHAT.post(s,TUR_MESAJ);save()}turEmri(s)}
     const q=CHAT.soru(e);
     if(q&&!CHAT.cevaplandi(s,q.t)){const n=Math.min(2,S.hands[s].filter(isJ).length),o=S.soru&&S.soru[s];CHAT.post(s,['Yok','Var','Çift okey var'][n],q.t);
       if(n&&(!o||o.h!==S.hs||okeySorusu(o))){S.soru=S.soru||{};S.soru[s]={h:S.hs,k:n<2?'Okey var':'Çift okey var',t:Date.now()};save()}}
@@ -1750,7 +1759,7 @@ function okeyCevap(){
     const b=CHAT.last(e);
     if(b&&b.k==='BİT'&&!CHAT.cevaplandi(s,b.t))CHAT.post(s,'Tamamdır, ilk fırsatta bitiyorum',b.t);
     const c=CHAT.emir(e);
-    if(c&&!(c.k==='DÖN'&&(CHAT.tut(e)||CHAT.waits(e)))&&!CHAT.cevaplandi(s,c.t))CHAT.post(s,'Tamamdır sen bana [ Bit ] diyene kadar '+SOZ[c.k],c.t);
+    if(c&&!(c.k==='DÖN'&&(CHAT.tut(e)||CHAT.waits(e)))&&!CHAT.cevaplandi(s,c.t))CHAT.post(s,'Tamamdır sen bana [ Bit ] diyene kadar '+SOZ[c.k==='DÖN'&&esTur(s)?'BİTME':c.k],c.t);
   }
 }
 function ciftAt(h){
@@ -1836,8 +1845,10 @@ function aiMove(s,w){
     olu.son=Date.now();if(S.soru)delete S.soru[s];
   }
   if(olu&&olu.ans==='BİT'&&!(cmd&&cmd.k==='DÖN'&&cmd.t>olu.son)){bit=true;don=false}
-  const boz=!!olu&&olu.ans==='DÖN'&&!bit&&!tut;
-  const hold=bot&&(tut||(insanEs&&window.CHAT&&CHAT.waits(es)));
+  const tb=esTur(s);
+  if(tb){turEmri(s);bit=!!S.tur.bit;don=false}
+  const boz=!tb&&!!olu&&olu.ans==='DÖN'&&!bit&&!tut;
+  const hold=bot&&(tb?!bit:tut||(insanEs&&window.CHAT&&CHAT.waits(es)));
   const opts=[];
   const sc=t=>h.reduce((a,u)=>u===t?a:a+(isJ(u)?0:(u.c==t.c&&u.n!=t.n&&Math.abs(u.n-t.n)<=2?2:0)+(u.n==t.n&&u.c!=t.c?2:0)+(u.c==t.c&&u.n==t.n?1:0)),0)+(isJ(t)?99:0);
   if(w&&!hold)for(let k=0;k<h.length;k++){const r=h.filter((_,i)=>i!=k);if((!(S.tur&&S.tur.s==s)||isJ(h[k]))&&bitikEl(r))opts.push(k)}
@@ -1876,7 +1887,7 @@ function aiMove(s,w){
     if(pk!=null){const r=h.filter((_,i)=>i!=pk),t=h[pk];S.hands[s]=r;if(S.soru)delete S.soru[s];finish(s,t);if(S.rvm&&S.players[s].id==me)S.rvm.lay={l:sk.map(v=>r.some(x=>x.i==v)?v:-1),g:skg.slice()};save();return}
   }
   let k=0;
-  if(tut)k=tutAt(s,h);
+  if(tut&&!(tb&&bit))k=tutAt(s,h);
   else if(boz&&h.some(isJ))k=bozAt(h,olu.tas,sc);
   else if(bot&&(hold||esDonuyor(s)||((don||(botEs(s)&&okeyPesinde(s)))&&hazirEl(h))))k=holdDisc(h,took,sc);
   else if(cift&&ciftAt(h)>=0)k=ciftAt(h);
@@ -2264,7 +2275,7 @@ function act(a,v){
         }
         else if(a=='disc'){S.disc[seat].push(x);kayit('atilan',seat,x);if(isJ(x))S.ev={k:'okey',s:seat,t:Date.now()};nx(seat);sel=null;save()}
         else if(a=='tur'){
-          if(!S.tur&&isJ(x)){S.tur={s:seat,t:x};S.ev={k:'tur',s:seat,t:Date.now()};nx(seat);S.noSide=1;sel=null;save()}
+          if(!S.tur&&isJ(x)){S.tur={s:seat,t:x,z:Date.now()};S.ev={k:'tur',s:seat,t:Date.now()};nx(seat);S.noSide=1;sel=null;save()}
           else{h.splice(k,0,x);toast(S.tur?'Bu elde tur zaten atıldı.':'Tur için ortaya bir okey atmalısın.')}
         }
         else h.splice(k,0,x);
@@ -2879,6 +2890,7 @@ window.CHAT=(()=>{
   /* "Tut" yalnızca "Bit" ile kalkar */
   C.tut=p=>{const c=komut(p,['TUT','BİT']);return !!c&&c.k==='TUT'};
   C.soru=p=>komut(p,['OKEY VAR MI']);
+  C.turK=p=>komut(p,['BİT','DÖN','BİTME']);
   C.cevaplandi=(p,re)=>M[p].some(m=>m.re===re);
   C.cevap=p=>komut(p,['OLUR','YOK']);
   C.emir=p=>komut(p,['DÖNÜYORUM','TUT','BİTME','DÖN']);
