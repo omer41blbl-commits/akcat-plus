@@ -903,7 +903,7 @@ function form(){return new Promise(bitti=>{
   q('ig').onclick=()=>a.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>bitti(r.user),hata);
 })}
 /* yalnızca bu hesaba özel ad değişikliği */
-const ozelAd=n=>String(n).trim().toLocaleUpperCase('tr').replace(/İ/g,'I').replace(/\s+/g,' ')==='KIM BU BEY'?'KELLECİ HAKAN':n;
+const ozelAd=n=>{const k=String(n).trim().toLocaleUpperCase('tr').replace(/İ/g,'I').replace(/\s+/g,' ');return k==='KIM BU BEY'?'KELLECİ HAKAN':/^YAVUZ SELIM [ÇC]AMPINAR$/.test(k)?'YAVUZ ÇAMPINAR':n};
 const adi=()=>ozelAd(u.displayName||(u.email||'?').split('@')[0]);
 async function giris(f){
   db=f;
