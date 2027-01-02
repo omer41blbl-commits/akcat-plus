@@ -1078,7 +1078,7 @@ function puanBilgisi(){
     [['Oyunu kazanmak (10 el, takımca)','+8'],['Oyunu kaybetmek','−4'],['Beraberlik','0'],['Oyunu yarıda bırakmak veya atılmak','−4']].map(q=>'<tr><td>'+q[0]+'</td><td class="pn">'+q[1]+'</td></tr>').join('')+
     '</table><h3>ELİ KENDİN BİTİRİRSEN</h3><table><tr><th>Bitiş</th><th>Bankosuz</th><th>Banko</th><th>Çift banko</th></tr>'+
     [['Düz','n'],['Okey atarak','o'],['Çifte giderek','c'],['Çift + okey','co'],['Tur attırarak','t']].map(q=>'<tr><td>'+q[0]+'</td>'+[0,1,2].map(k=>'<td class="pn">+'+(BITIS_PUAN[q[1]]+k)+'</td>').join('')+'</tr>').join('')+
-'</table><p>Biri oyunu yarıda bırakırsa yalnızca bırakan mağlup sayılır.</p><h3>RÜTBELER</h3><p>Her 20 reytingde bir rütbe atlanır. Reyting düşerse rütbe de düşer.</p><table><tr><th>Rütbe</th><th>Reyting</th></tr>'+
+'</table><h3>RÜTBELER</h3><table><tr><th>Rütbe</th><th>Reyting</th></tr>'+
     RUTBE.map((ad,i)=>'<tr><td class="rsekil"><div><i>'+sembol(i,true)+'</i><span>'+ad+'</span></div></td><td class="pn">'+(i===0?'20’den az':i===RUTBE.length-1?i*20+' ve üstü':i*20+' – '+(i*20+19))+'</td></tr>').join('')+'</table>';
 }
 /* sıralama: oynayan herkes (botlar hariç), rating puanına göre */
